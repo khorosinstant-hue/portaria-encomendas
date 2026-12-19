@@ -25,13 +25,13 @@
     }
     nav button {
       flex: 1; padding: 14px 6px; border: none; background: transparent;
-      color: #fff; font-size: 14px; font-weight: bold; cursor: pointer;
+      color: #fff; font-size: 13px; font-weight: bold; cursor: pointer;
       border-bottom: 4px solid transparent; white-space: nowrap;
     }
     nav button.ativo {
       background: #1b4332; border-bottom: 4px solid #95d5b2;
     }
-    .tela { display: none; padding: 14px; max-width: 760px; margin: 0 auto; }
+    .tela { display: none; padding: 14px; max-width: 780px; margin: 0 auto; }
     .tela.ativa { display: block; }
 
     .card {
@@ -54,6 +54,7 @@
     .btn-salvar { background: #2b9348; color: #fff; font-size: 19px; }
     .btn-entregar { background: #1d3557; color: #fff; padding: 12px; font-size: 15px; width: auto; margin: 6px 0 0 0; }
     .btn-secundario { background: #6c757d; color: #fff; padding: 9px 12px; font-size: 14px; border-radius: 8px; border: none; cursor: pointer; }
+    .btn-perigo { background: #d00000; color: #fff; padding: 9px 12px; font-size: 14px; border-radius: 8px; border: none; cursor: pointer; }
     .btn-pequeno-verde { background: #2b9348; color: #fff; padding: 10px 14px; font-size: 14px; font-weight: bold; border-radius: 8px; border: none; cursor: pointer; }
 
     .status-voz {
@@ -61,7 +62,6 @@
       font-weight: bold; min-height: 22px; margin-bottom: 8px;
     }
 
-    /* Resultados filtrados (somente unidades correspondentes) */
     .resultados-busca {
       display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;
     }
@@ -70,22 +70,16 @@
       background: #e9f5ee; border: 2px solid #2d6a4f; border-radius: 10px;
       font-size: 17px; font-weight: bold; color: #1b4332; cursor: pointer;
     }
-    .btn-resultado.selecionado {
-      background: #2d6a4f; color: #fff;
-    }
     .box-selecionado {
       background: #d8f3dc; border: 2px solid #2b9348; border-radius: 10px;
       padding: 12px; margin-bottom: 12px; font-size: 16px;
       display: none; justify-content: space-between; align-items: center; gap: 8px;
     }
 
-    /* Galeria de múltiplas fotos */
     .galeria-fotos {
       display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
     }
-    .foto-thumb-wrap {
-      position: relative; width: 92px; height: 92px;
-    }
+    .foto-thumb-wrap { position: relative; width: 92px; height: 92px; }
     .foto-thumb-wrap img {
       width: 92px; height: 92px; object-fit: cover;
       border-radius: 8px; border: 2px solid #ccc; cursor: pointer;
@@ -96,12 +90,8 @@
       width: 24px; height: 24px; font-size: 13px; font-weight: bold; cursor: pointer;
     }
 
-    .item-entrega {
-      border-bottom: 1px solid #eee; padding: 12px 0;
-    }
-    .item-fotos-mini {
-      display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0;
-    }
+    .item-entrega { border-bottom: 1px solid #eee; padding: 12px 0; }
+    .item-fotos-mini { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
     .item-fotos-mini img {
       width: 72px; height: 72px; object-fit: cover;
       border-radius: 8px; border: 1px solid #ccc; cursor: pointer;
@@ -111,8 +101,8 @@
       font-size: 12px; font-weight: bold; background: #fff3cd; color: #856404;
     }
     .badge.ok { background: #d4edda; color: #155724; }
+    .badge.off { background: #f8d7da; color: #842029; }
 
-    /* Tela de Login */
     #overlayLogin {
       position: fixed; inset: 0; background: #1b4332;
       display: flex; align-items: center; justify-content: center;
@@ -128,9 +118,13 @@
       padding: 8px; border-radius: 8px; font-weight: bold; margin-bottom: 14px; font-size: 14px;
     }
 
-    .grupo-apto {
+    .grupo-apto, .porteiro-card {
       border: 1px solid #dee2e6; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fafafa;
     }
+    .porteiro-topo {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;
+    }
+    .porteiro-acoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .morador-linha {
       display: flex; justify-content: space-between; align-items: center;
       gap: 8px; padding: 6px 0; border-top: 1px dashed #ddd;
@@ -139,7 +133,7 @@
     .form-inline {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;
     }
-    .form-inline input { margin-bottom: 6px; font-size: 15px; padding: 10px; }
+    .form-inline input, .form-inline select { margin-bottom: 6px; font-size: 15px; padding: 10px; }
     .resumo-relatorio {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
     }
@@ -148,9 +142,7 @@
       padding: 10px; text-align: center;
     }
     .stat-box strong { display: block; font-size: 20px; color: #1b4332; }
-    table.relatorio {
-      width: 100%; border-collapse: collapse; font-size: 13px;
-    }
+    table.relatorio { width: 100%; border-collapse: collapse; font-size: 13px; }
     table.relatorio th, table.relatorio td {
       border-bottom: 1px solid #ddd; padding: 8px 6px; text-align: left; vertical-align: top;
     }
@@ -171,10 +163,17 @@
     <h2>📦 Portaria - Login</h2>
     <div id="infoTurnoLogin" class="turno-info"></div>
     <label for="loginUsuario">Usuário (Porteiro)</label>
-    <select id="loginUsuario"></select>
+    <select id="loginUsuario" onchange="sincronizarTurnoLoginPorPorteiro()"></select>
 
     <label for="loginSenha">Senha</label>
     <input type="password" id="loginSenha" placeholder="Digite sua senha" />
+
+    <label for="loginTurno">Turno de atuação neste login</label>
+    <select id="loginTurno">
+      <option value="Manhã (06:00-14:00)">Manhã (06:00–14:00)</option>
+      <option value="Tarde (14:00-22:00)">Tarde (14:00–22:00)</option>
+      <option value="Noite (22:00-06:00)">Noite (22:00–06:00)</option>
+    </select>
 
     <button type="button" class="btn btn-salvar" onclick="fazerLogin()">ENTRAR NO TURNO</button>
     <div id="erroLogin" style="color:#d00000;text-align:center;font-weight:bold;min-height:20px;font-size:14px;"></div>
@@ -193,7 +192,7 @@
   <span>📦 Portaria</span>
   <div class="header-user">
     <span id="usuarioLogadoLabel"></span>
-    <button type="button" class="btn-sair" onclick="fazerLogout('Logout manual')">Sair</button>
+    <button type="button" class="btn-sair" onclick="fazerLogout()">Sair</button>
   </div>
 </header>
 
@@ -202,9 +201,10 @@
   <button id="tab-pendentes" onclick="abrirTela('pendentes')">2. Pendentes (<span id="contPendentes">0</span>)</button>
   <button id="tab-moradores" onclick="abrirTela('moradores')">3. Moradores</button>
   <button id="tab-relatorio" onclick="abrirTela('relatorio')">4. Relatório</button>
+  <button id="tab-porteiros" onclick="abrirTela('porteiros')">5. Porteiros</button>
 </nav>
 
-<!-- TELA 1: NOVA ENTREGA (BUSCA INTELIGENTE + MÚLTIPLAS FOTOS) -->
+<!-- TELA 1: NOVA ENTREGA -->
 <section id="tela-nova" class="tela ativa">
   <div class="card">
     <button type="button" id="btnVoz" class="btn btn-voz" onclick="iniciarVoz()">
@@ -215,10 +215,8 @@
     <label for="buscaUnidade">Ou digite o nº do Apto / Nome do morador:</label>
     <input type="text" id="buscaUnidade" placeholder="Ex: 102 ou Ana Paula" oninput="filtrarUnidades()" />
 
-    <!-- Aqui só aparecem as unidades correspondentes à busca ou fala -->
     <div id="resultadosBusca" class="resultados-busca"></div>
 
-    <!-- Unidade selecionada -->
     <div id="boxSelecionado" class="box-selecionado">
       <div id="textoSelecionado"></div>
       <button type="button" class="btn-secundario" onclick="limparSelecao()">Trocar</button>
@@ -326,22 +324,67 @@
   </div>
 </section>
 
+<!-- TELA 5: CADASTRO DE PORTEIROS -->
+<section id="tela-porteiros" class="tela">
+  <div class="card">
+    <h3 id="tituloFormPorteiro">Cadastrar Porteiro</h3>
+    <input type="hidden" id="porteiroEditUsuario" />
+
+    <label for="portNome">Nome completo *</label>
+    <input type="text" id="portNome" placeholder="Ex: Carlos Eduardo" />
+
+    <div class="form-inline">
+      <div>
+        <label for="portUsuario">Usuário de login *</label>
+        <input type="text" id="portUsuario" placeholder="Ex: carlos.folguista" autocapitalize="none" />
+      </div>
+      <div>
+        <label for="portTurno">Turno preferencial</label>
+        <select id="portTurno">
+          <option value="Qualquer">Qualquer turno</option>
+          <option value="Folguista">Folguista (múltiplos turnos)</option>
+          <option value="Manhã (06:00-14:00)">Manhã (06:00–14:00)</option>
+          <option value="Tarde (14:00-22:00)">Tarde (14:00–22:00)</option>
+          <option value="Noite (22:00-06:00)">Noite (22:00–06:00)</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="portSenha">Senha (mín. 4 caracteres) *</label>
+    <input type="password" id="portSenha" placeholder="Digite a senha do porteiro" />
+
+    <div class="porteiro-acoes">
+      <button type="button" class="btn-pequeno-verde" onclick="salvarPorteiro()">💾 Salvar Porteiro</button>
+      <button type="button" class="btn-secundario" onclick="limparFormPorteiro()">Cancelar / Limpar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Porteiros Cadastrados</h3>
+    <div id="listaPorteiros"></div>
+  </div>
+</section>
+
 <script>
-  // Porteiros padrão (na Etapa 2 irão para o Supabase)
-  const porteiros = JSON.parse(localStorage.getItem('portaria_porteiros') || 'null') || [
-    { usuario: 'jose', nome: 'José Alberto', senha: '1234' },
-    { usuario: 'porteiro1', nome: 'Porteiro Turno 1', senha: '1234' },
-    { usuario: 'porteiro2', nome: 'Porteiro Turno 2', senha: '1234' }
+  const PORTEIROS_PADRAO = [
+    { usuario: 'jose', nome: 'José Alberto', senha: '1234', turno: 'Qualquer', ativo: true },
+    { usuario: 'porteiro1', nome: 'Porteiro Turno 1', senha: '1234', turno: 'Manhã (06:00-14:00)', ativo: true },
+    { usuario: 'porteiro2', nome: 'Porteiro Turno 2', senha: '1234', turno: 'Tarde (14:00-22:00)', ativo: true },
+    { usuario: 'folguista', nome: 'Porteiro Folguista', senha: '1234', turno: 'Folguista', ativo: true }
   ];
-  localStorage.setItem('portaria_porteiros', JSON.stringify(porteiros));
+
+  let porteiros = JSON.parse(localStorage.getItem('portaria_porteiros') || 'null');
+  if (!Array.isArray(porteiros) || porteiros.length === 0) {
+    porteiros = PORTEIROS_PADRAO;
+    localStorage.setItem('portaria_porteiros', JSON.stringify(porteiros));
+  }
 
   let apartamentos = JSON.parse(localStorage.getItem('portaria_apartamentos') || '[]');
   let entregas = JSON.parse(localStorage.getItem('portaria_entregas') || '[]');
 
-  let selecaoAtual = null; // { aptoId, apto, moradorId, nome, zap }
-  let fotosAtuais = [];    // array de base64
+  let selecaoAtual = null;
+  let fotosAtuais = [];
 
-  // Dados de exemplo caso vazio (inclui duas "Ana Paula" para você testar o filtro!)
   if (apartamentos.length === 0) {
     apartamentos = [
       { id: '1', apto: '11', obs: '', moradores: [{ id: 'm1', nome: 'Carlos Mendes', zap: '19999991111' }] },
@@ -355,13 +398,16 @@
     return (texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   }
 
+  function normalizarUsuario(u) {
+    return normalizarTexto(u).replace(/\s+/g, '.').replace(/[^a-z0-9._-]/g, '');
+  }
+
   // ===== CONTROLE DE TURNOS (06:00, 14:00 e 22:00) =====
   function obterTurnoAtual(data = new Date()) {
     const h = data.getHours();
     const diaStr = data.toISOString().slice(0, 10);
     if (h >= 6 && h < 14) return { chave: `${diaStr}_M`, nome: 'Manhã (06:00 às 14:00)' };
     if (h >= 14 && h < 22) return { chave: `${diaStr}_T`, nome: 'Tarde (14:00 às 22:00)' };
-    // Noite (22:00 às 05:59)
     if (h < 6) {
       const ontem = new Date(data);
       ontem.setDate(ontem.getDate() - 1);
@@ -370,20 +416,44 @@
     return { chave: `${diaStr}_N`, nome: 'Noite (22:00 às 06:00)' };
   }
 
+  function turnoPadraoRelogio(data = new Date()) {
+    const h = data.getHours();
+    if (h >= 6 && h < 14) return 'Manhã (06:00-14:00)';
+    if (h >= 14 && h < 22) return 'Tarde (14:00-22:00)';
+    return 'Noite (22:00-06:00)';
+  }
+
   function obterSessao() {
     try { return JSON.parse(localStorage.getItem('portaria_sessao') || 'null'); }
     catch { return null; }
   }
 
+  function sincronizarTurnoLoginPorPorteiro() {
+    const usuario = document.getElementById('loginUsuario').value;
+    const p = porteiros.find(x => x.usuario === usuario);
+    const selTurno = document.getElementById('loginTurno');
+    const padrao = turnoPadraoRelogio();
+    if (p && p.turno && p.turno !== 'Qualquer' && p.turno !== 'Folguista') {
+      selTurno.value = p.turno;
+    } else {
+      selTurno.value = padrao;
+    }
+  }
+
   function popularSelectPorteiros() {
     const sel = document.getElementById('loginUsuario');
     sel.innerHTML = '';
-    porteiros.forEach(p => {
+    const ativos = porteiros.filter(p => p.ativo !== false);
+    ativos.forEach(p => {
       const opt = document.createElement('option');
       opt.value = p.usuario;
-      opt.textContent = `${p.nome} (${p.usuario})`;
+      const turnoTag = p.turno === 'Folguista'
+        ? ' — Folguista'
+        : (p.turno && p.turno !== 'Qualquer' ? ` — ${p.turno}` : '');
+      opt.textContent = `${p.nome} (${p.usuario})${turnoTag}`;
       sel.appendChild(opt);
     });
+    sincronizarTurnoLoginPorPorteiro();
   }
 
   function verificarTurnoESessao() {
@@ -391,27 +461,29 @@
     document.getElementById('infoTurnoLogin').textContent = `Turno atual: ${turno.nome}`;
 
     const sessao = obterSessao();
-    if (!sessao || sessao.turnoChave !== turno.chave) {
-      if (sessao && sessao.turnoChave !== turno.chave) {
-        localStorage.removeItem('portaria_sessao');
-      }
+    const usuarioValido = sessao && porteiros.some(p => p.usuario === sessao.usuario && p.ativo !== false);
+    if (!sessao || sessao.turnoChave !== turno.chave || !usuarioValido) {
+      localStorage.removeItem('portaria_sessao');
+      popularSelectPorteiros();
       document.getElementById('overlayLogin').style.display = 'flex';
       document.getElementById('usuarioLogadoLabel').textContent = '';
       return;
     }
 
     document.getElementById('overlayLogin').style.display = 'none';
-    document.getElementById('usuarioLogadoLabel').textContent = `${sessao.nome}`;
+    const tagTurno = sessao.turnoEscolhido ? ` · ${sessao.turnoEscolhido.split(' ')[0]}` : '';
+    document.getElementById('usuarioLogadoLabel').textContent = `${sessao.nome}${tagTurno}`;
   }
 
   function fazerLogin() {
     const usuario = document.getElementById('loginUsuario').value;
     const senha = document.getElementById('loginSenha').value;
+    const turnoEscolhido = document.getElementById('loginTurno').value;
     const erro = document.getElementById('erroLogin');
 
-    const p = porteiros.find(x => x.usuario === usuario && x.senha === senha);
+    const p = porteiros.find(x => x.usuario === usuario && x.ativo !== false && x.senha === senha);
     if (!p) {
-      erro.textContent = 'Senha incorreta.';
+      erro.textContent = 'Usuário inativo ou senha incorreta.';
       return;
     }
 
@@ -421,6 +493,7 @@
       nome: p.nome,
       turnoChave: turno.chave,
       turnoNome: turno.nome,
+      turnoEscolhido,
       loginEm: new Date().toISOString()
     };
     localStorage.setItem('portaria_sessao', JSON.stringify(sessao));
@@ -434,7 +507,6 @@
     verificarTurnoESessao();
   }
 
-  // Checa a cada 10 segundos se virou 06:00, 14:00 ou 22:00
   setInterval(verificarTurnoESessao, 10000);
 
   // ===== NAVEGAÇÃO =====
@@ -446,9 +518,140 @@
     if (nome === 'pendentes') renderizarEntregas();
     if (nome === 'moradores') renderizarMoradores();
     if (nome === 'relatorio') renderizarRelatorio();
+    if (nome === 'porteiros') renderizarPorteiros();
   }
 
-  // ===== BUSCA INTELIGENTE (SÓ MOSTRA QUEM BATE COM A FALA/BUSCA) =====
+  // ===== CADASTRO DE PORTEIROS =====
+  function salvarPorteirosStorage() {
+    localStorage.setItem('portaria_porteiros', JSON.stringify(porteiros));
+    popularSelectPorteiros();
+    renderizarPorteiros();
+  }
+
+  function salvarPorteiro() {
+    const editUsuario = document.getElementById('porteiroEditUsuario').value;
+    const nome = document.getElementById('portNome').value.trim();
+    const usuario = normalizarUsuario(document.getElementById('portUsuario').value);
+    const turno = document.getElementById('portTurno').value;
+    const senha = document.getElementById('portSenha').value;
+
+    if (!nome || !usuario) {
+      alert('Preencha o nome completo e o usuário de login.');
+      return;
+    }
+    if (senha.length < 4) {
+      alert('A senha deve ter pelo menos 4 caracteres.');
+      return;
+    }
+
+    if (editUsuario) {
+      const idx = porteiros.findIndex(p => p.usuario === editUsuario);
+      if (idx === -1) return;
+      const duplicado = porteiros.some((p, i) => i !== idx && p.usuario === usuario);
+      if (duplicado) {
+        alert('Já existe outro porteiro com esse usuário.');
+        return;
+      }
+      porteiros[idx] = { ...porteiros[idx], nome, usuario, turno, senha };
+      alert('Porteiro atualizado.');
+    } else {
+      if (porteiros.some(p => p.usuario === usuario)) {
+        alert('Já existe um porteiro com esse usuário.');
+        return;
+      }
+      porteiros.push({ usuario, nome, turno, senha, ativo: true });
+      alert('Porteiro cadastrado.');
+    }
+
+    salvarPorteirosStorage();
+    limparFormPorteiro();
+  }
+
+  function editarPorteiro(usuario) {
+    const p = porteiros.find(x => x.usuario === usuario);
+    if (!p) return;
+    document.getElementById('tituloFormPorteiro').textContent = `Editando: ${p.nome}`;
+    document.getElementById('porteiroEditUsuario').value = p.usuario;
+    document.getElementById('portNome').value = p.nome;
+    document.getElementById('portUsuario').value = p.usuario;
+    document.getElementById('portTurno').value = p.turno || 'Qualquer';
+    document.getElementById('portSenha').value = p.senha;
+  }
+
+  function limparFormPorteiro() {
+    document.getElementById('tituloFormPorteiro').textContent = 'Cadastrar Porteiro';
+    document.getElementById('porteiroEditUsuario').value = '';
+    document.getElementById('portNome').value = '';
+    document.getElementById('portUsuario').value = '';
+    document.getElementById('portTurno').value = 'Qualquer';
+    document.getElementById('portSenha').value = '';
+  }
+
+  function alternarStatusPorteiro(usuario) {
+    const p = porteiros.find(x => x.usuario === usuario);
+    if (!p) return;
+    const sessao = obterSessao();
+    const ativosCount = porteiros.filter(x => x.ativo !== false).length;
+
+    if (p.ativo !== false) {
+      if (ativosCount <= 1) {
+        alert('É preciso manter pelo menos 1 porteiro ativo.');
+        return;
+      }
+      if (sessao && sessao.usuario === usuario) {
+        alert('Você não pode desativar o usuário que está logado agora.');
+        return;
+      }
+      p.ativo = false;
+    } else {
+      p.ativo = true;
+    }
+    salvarPorteirosStorage();
+  }
+
+  function excluirPorteiro(usuario) {
+    const sessao = obterSessao();
+    if (sessao && sessao.usuario === usuario) {
+      alert('Você não pode excluir o usuário que está logado agora.');
+      return;
+    }
+    const restantesAtivos = porteiros.filter(x => x.usuario !== usuario && x.ativo !== false).length;
+    if (restantesAtivos === 0) {
+      alert('É preciso manter pelo menos 1 porteiro ativo.');
+      return;
+    }
+    if (!confirm(`Remover o porteiro "${usuario}"? O histórico das entregas já feitas será mantido.`)) return;
+    porteiros = porteiros.filter(x => x.usuario !== usuario);
+    salvarPorteirosStorage();
+  }
+
+  function renderizarPorteiros() {
+    const divLista = document.getElementById('listaPorteiros');
+    divLista.innerHTML = '';
+
+    porteiros.forEach(p => {
+      const ativo = p.ativo !== false;
+      const card = document.createElement('div');
+      card.className = 'porteiro-card';
+      card.innerHTML = `
+        <div class="porteiro-topo">
+          <div>
+            <strong>${p.nome}</strong> <span style="color:#555;">(${p.usuario})</span><br/>
+            <small>Turno: ${p.turno || 'Qualquer'}</small>
+          </div>
+          <span class="badge ${ativo ? 'ok' : 'off'}">${ativo ? 'Ativo' : 'Inativo'}</span>
+        </div>
+        <div class="porteiro-acoes">
+          <button type="button" class="btn-secundario" onclick="editarPorteiro('${p.usuario}')">Editar</button>
+          <button type="button" class="btn-secundario" onclick="alternarStatusPorteiro('${p.usuario}')">${ativo ? 'Desativar' : 'Ativar'}</button>
+          <button type="button" class="btn-perigo" onclick="excluirPorteiro('${p.usuario}')">Excluir</button>
+        </div>
+      `;
+      divLista.appendChild(card);
+    });
+  }
+
+  // ===== BUSCA INTELIGENTE =====
   function buscarCorrespondencias(termoRaw) {
     const termo = normalizarTexto(termoRaw);
     if (!termo) return [];
@@ -461,29 +664,20 @@
       .filter(p => p.length >= 2);
 
     const encontrados = [];
-
     apartamentos.forEach(ap => {
       const aptoNorm = normalizarTexto(ap.apto);
       const bateNumero = numeros && numeros.some(n => aptoNorm.includes(n));
 
       (ap.moradores || []).forEach(m => {
         const nomeNorm = normalizarTexto(m.nome);
-        let bateNome = false;
-        if (palavras.length > 0) {
-          bateNome = palavras.every(p => nomeNorm.includes(p)) || nomeNorm.includes(palavras.join(' '));
-        }
+        const bateNome = palavras.length > 0 && (palavras.every(p => nomeNorm.includes(p)) || nomeNorm.includes(palavras.join(' ')));
 
-        if (bateNumero && (palavras.length === 0 || bateNome)) {
-          encontrados.push({ aptoId: ap.id, apto: ap.apto, moradorId: m.id, nome: m.nome, zap: m.zap });
-        } else if (!numeros && bateNome) {
-          encontrados.push({ aptoId: ap.id, apto: ap.apto, moradorId: m.id, nome: m.nome, zap: m.zap });
-        } else if (aptoNorm.includes(termo) || nomeNorm.includes(termo)) {
+        if ((bateNumero && (palavras.length === 0 || bateNome)) || (!numeros && bateNome) || aptoNorm.includes(termo) || nomeNorm.includes(termo)) {
           encontrados.push({ aptoId: ap.id, apto: ap.apto, moradorId: m.id, nome: m.nome, zap: m.zap });
         }
       });
     });
 
-    // Remove duplicados
     const unicos = [];
     const chaves = new Set();
     encontrados.forEach(e => {
@@ -496,14 +690,8 @@
   function renderizarResultadosBusca(lista) {
     const container = document.getElementById('resultadosBusca');
     container.innerHTML = '';
-
     if (lista.length === 0) return;
-
-    if (lista.length === 1) {
-      selecionarUnidade(lista[0]);
-      return;
-    }
-
+    if (lista.length === 1) { selecionarUnidade(lista[0]); return; }
     lista.forEach(item => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -516,12 +704,9 @@
 
   function filtrarUnidades() {
     const termo = document.getElementById('buscaUnidade').value;
-    if (!termo.trim()) {
-      document.getElementById('resultadosBusca').innerHTML = '';
-      return;
-    }
-    const lista = buscarCorrespondencias(termo);
     const container = document.getElementById('resultadosBusca');
+    if (!termo.trim()) { container.innerHTML = ''; return; }
+    const lista = buscarCorrespondencias(termo);
     container.innerHTML = '';
     if (lista.length === 0) {
       container.innerHTML = '<div style="color:#666;font-size:14px;">Nenhuma unidade encontrada.</div>';
@@ -556,30 +741,25 @@
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const status = document.getElementById('statusVoz');
     const btn = document.getElementById('btnVoz');
-
     if (!SpeechRecognition) {
       alert('Este navegador não suporta comando de voz. Use o Google Chrome no Android.');
       return;
     }
-
     const recognition = new SpeechRecognition();
     recognition.lang = 'pt-BR';
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
-
     btn.classList.add('ouvindo');
     status.textContent = 'Ouvindo... Diga o apartamento ou o nome (ex: "Ana Paula")';
 
     recognition.onresult = (event) => {
       const falado = event.results[0][0].transcript;
       const lista = buscarCorrespondencias(falado);
-
       if (lista.length === 0) {
         status.textContent = `⚠️ Não achei "${falado}". Tente digitar abaixo.`;
         document.getElementById('resultadosBusca').innerHTML = '';
         return;
       }
-
       if (lista.length === 1) {
         selecionarUnidade(lista[0]);
         status.textContent = `✅ Selecionado: Apto ${lista[0].apto} - ${lista[0].nome}`;
@@ -588,11 +768,7 @@
         renderizarResultadosBusca(lista);
       }
     };
-
-    recognition.onerror = () => {
-      status.textContent = 'Não foi possível ouvir. Tente novamente ou digite abaixo.';
-    };
-
+    recognition.onerror = () => { status.textContent = 'Não foi possível ouvir. Tente novamente ou digite abaixo.'; };
     recognition.onend = () => btn.classList.remove('ouvindo');
     recognition.start();
   }
@@ -601,7 +777,6 @@
   function processarFoto(event) {
     const arquivo = event.target.files[0];
     if (!arquivo) return;
-
     const leitor = new FileReader();
     leitor.onload = function(e) {
       const img = new Image();
@@ -611,17 +786,14 @@
         const escala = Math.min(1, maxLargura / img.width);
         canvas.width = img.width * escala;
         canvas.height = img.height * escala;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-        const base64 = canvas.toDataURL('image/jpeg', 0.65);
-        fotosAtuais.push(base64);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        fotosAtuais.push(canvas.toDataURL('image/jpeg', 0.65));
         renderizarGaleriaFotosAtuais();
       };
       img.src = e.target.result;
     };
     leitor.readAsDataURL(arquivo);
-    event.target.value = ''; // permite tirar outra foto em seguida
+    event.target.value = '';
   }
 
   function removerFotoAtual(idx) {
@@ -649,47 +821,40 @@
     document.getElementById('modalFoto').style.display = 'flex';
   }
 
-  // ===== SALVAR ENTREGA E AVISAR WHATSAPP =====
+  // ===== ENTREGAS & WHATSAPP =====
   function salvarEAvisar() {
-    if (!selecaoAtual) {
-      alert('Selecione o apartamento/morador antes de salvar.');
-      return;
-    }
-
+    if (!selecaoAtual) { alert('Selecione o apartamento/morador antes de salvar.'); return; }
     const sessao = obterSessao();
     const agora = new Date();
     const dataIso = agora.toISOString().slice(0, 10);
     const dataHora = agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
-    const novaEntrega = {
+    entregas.unshift({
       id: Date.now().toString(),
       aptoId: selecaoAtual.aptoId,
       apto: selecaoAtual.apto,
       nome: selecaoAtual.nome,
       fotos: [...fotosAtuais],
-      dataIso: dataIso,
-      dataHora: dataHora,
+      dataIso,
+      dataHora,
       recebidoPor: sessao ? sessao.nome : 'Não identificado',
+      turnoRecebimento: sessao ? (sessao.turnoEscolhido || '') : '',
       status: 'pendente',
       dataRetirada: '',
-      entreguePor: ''
-    };
-
-    entregas.unshift(novaEntrega);
+      entreguePor: '',
+      turnoEntrega: ''
+    });
     localStorage.setItem('portaria_entregas', JSON.stringify(entregas));
 
-    const qtdFotos = fotosAtuais.length;
     let telefone = (selecaoAtual.zap || '').replace(/\D/g, '');
     if (telefone.length <= 11) telefone = '55' + telefone;
     const mensagem = `Olá, ${selecaoAtual.nome}! Chegou uma encomenda para o Apto ${selecaoAtual.apto} na portaria (${dataHora}).`;
     const urlZap = `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
 
-    // Limpa tela
     limparSelecao();
     fotosAtuais = [];
     renderizarGaleriaFotosAtuais();
     atualizarContador();
-
     window.open(urlZap, '_blank');
   }
 
@@ -701,6 +866,7 @@
     item.status = 'entregue';
     item.dataRetirada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     item.entreguePor = sessao ? sessao.nome : 'Não identificado';
+    item.turnoEntrega = sessao ? (sessao.turnoEscolhido || '') : '';
     localStorage.setItem('portaria_entregas', JSON.stringify(entregas));
     renderizarEntregas();
     atualizarContador();
@@ -714,11 +880,7 @@
     const filtradas = entregas.filter(e =>
       normalizarTexto(e.apto).includes(filtro) || normalizarTexto(e.nome).includes(filtro)
     );
-
-    if (filtradas.length === 0) {
-      lista.innerHTML = '<p>Nenhuma encomenda encontrada.</p>';
-      return;
-    }
+    if (filtradas.length === 0) { lista.innerHTML = '<p>Nenhuma encomenda encontrada.</p>'; return; }
 
     filtradas.forEach(e => {
       const fotos = e.fotos || (e.foto ? [e.foto] : []);
@@ -727,11 +889,11 @@
       div.className = 'item-entrega';
       div.innerHTML = `
         <strong>Apto ${e.apto} — ${e.nome}</strong><br/>
-        <small>Chegou: ${e.dataHora} | Recebido por: ${e.recebidoPor || '-'}</small>
+        <small>Chegou: ${e.dataHora} | Recebido por: ${e.recebidoPor || '-'}${e.turnoRecebimento ? ` (${e.turnoRecebimento})` : ''}</small>
         <div class="item-fotos-mini">${fotosHtml || '<small style="color:#777;">Sem foto</small>'}</div>
         ${e.status === 'pendente'
           ? `<span class="badge">Aguardando retirada</span><br/><button class="btn btn-entregar" onclick="marcarEntregue('${e.id}')">📦 Marcar como Entregue</button>`
-          : `<span class="badge ok">Entregue em ${e.dataRetirada} por ${e.entreguePor || '-'}</span>`
+          : `<span class="badge ok">Entregue em ${e.dataRetirada} por ${e.entreguePor || '-'}${e.turnoEntrega ? ` (${e.turnoEntrega})` : ''}</span>`
         }
       `;
       lista.appendChild(div);
@@ -749,27 +911,15 @@
     const nome = document.getElementById('cadNome').value.trim();
     const zap = document.getElementById('cadZap').value.trim();
     const obs = document.getElementById('cadObs').value.trim();
-
-    if (!apto || !nome || !zap) {
-      alert('Preencha Apartamento, Nome e WhatsApp.');
-      return;
-    }
+    if (!apto || !nome || !zap) { alert('Preencha Apartamento, Nome e WhatsApp.'); return; }
 
     let ap = apartamentos.find(a => normalizarTexto(a.apto) === normalizarTexto(apto));
-    if (!ap) {
-      ap = { id: 'ap_' + Date.now(), apto, obs, moradores: [] };
-      apartamentos.push(ap);
-    } else if (obs) {
-      ap.obs = obs;
-    }
+    if (!ap) { ap = { id: 'ap_' + Date.now(), apto, obs, moradores: [] }; apartamentos.push(ap); }
+    else if (obs) { ap.obs = obs; }
 
     const existente = ap.moradores.find(m => normalizarTexto(m.nome) === normalizarTexto(nome));
-    if (existente) {
-      existente.nome = nome;
-      existente.zap = zap;
-    } else {
-      ap.moradores.push({ id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000), nome, zap });
-    }
+    if (existente) { existente.nome = nome; existente.zap = zap; }
+    else { ap.moradores.push({ id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000), nome, zap }); }
 
     salvarDadosApartamentos();
     document.getElementById('cadNome').value = '';
@@ -851,7 +1001,6 @@
 
     const tbody = document.getElementById('tabelaRelatorio');
     tbody.innerHTML = '';
-
     lista.forEach(e => {
       const qtdFotos = (e.fotos ? e.fotos.length : (e.foto ? 1 : 0));
       const tr = document.createElement('tr');
@@ -859,8 +1008,8 @@
         <td>${e.dataHora}</td>
         <td><strong>Apto ${e.apto}</strong><br/>${e.nome}</td>
         <td>${e.status === 'pendente' ? '<span class="badge">Pendente</span>' : `<span class="badge ok">Entregue</span><br/><small>${e.dataRetirada}</small>`}</td>
-        <td>${e.recebidoPor || '-'}</td>
-        <td>${e.entreguePor || '-'}</td>
+        <td>${e.recebidoPor || '-'}${e.turnoRecebimento ? `<br/><small>${e.turnoRecebimento}</small>` : ''}</td>
+        <td>${e.entreguePor || '-'}${e.turnoEntrega ? `<br/><small>${e.turnoEntrega}</small>` : ''}</td>
         <td>${qtdFotos}</td>
       `;
       tbody.appendChild(tr);
@@ -869,10 +1018,10 @@
 
   function exportarCSV() {
     const lista = obterEntregasFiltradasRelatorio();
-    const linhas = [['Data/Hora', 'Apartamento', 'Morador', 'Status', 'Recebido por', 'Entregue por', 'Data Retirada', 'Qtd Fotos']];
+    const linhas = [['Data/Hora', 'Apartamento', 'Morador', 'Status', 'Recebido por', 'Turno Recebimento', 'Entregue por', 'Turno Entrega', 'Data Retirada', 'Qtd Fotos']];
     lista.forEach(e => {
       const qtdFotos = (e.fotos ? e.fotos.length : (e.foto ? 1 : 0));
-      linhas.push([e.dataHora, e.apto, e.nome, e.status, e.recebidoPor || '', e.entreguePor || '', e.dataRetirada || '', qtdFotos]);
+      linhas.push([e.dataHora, e.apto, e.nome, e.status, e.recebidoPor || '', e.turnoRecebimento || '', e.entreguePor || '', e.turnoEntrega || '', e.dataRetirada || '', qtdFotos]);
     });
     const csv = linhas.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -891,6 +1040,7 @@
   popularSelectPorteiros();
   verificarTurnoESessao();
   atualizarContador();
+  renderizarPorteiros();
 </script>
 </body>
 </html>
