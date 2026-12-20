@@ -6,25 +6,6 @@
   <title>Portaria - Controle de Encomendas</title>
   <link rel="icon" href="data:," />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  .rel-fotos {
-  display: inline-flex !important;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-  max-width: 140px;
-}
-
-.rel-fotos img {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  max-width: 44px !important;
-  object-fit: cover !important;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  cursor: pointer;
-  display: block;
-}
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { margin: 0; background: #f2f4f7; color: #1a1a1a; }
@@ -113,11 +94,28 @@
       width: 92px; height: 92px; object-fit: cover;
       border-radius: 8px; border: 2px solid #ccc; cursor: pointer;
     }
-    .btn-rem-foto {
-      .rel-fotos { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.btn-rem-foto {
+  position: absolute; top: -6px; right: -6px;
+  background: #d00000; color: #fff; border: none; border-radius: 50%;
+  width: 24px; height: 24px; font-size: 13px; font-weight: bold; cursor: pointer;
+}
+.rel-fotos {
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  max-width: 140px;
+}
 .rel-fotos img {
-  width: 44px; height: 44px; object-fit: cover;
-  border-radius: 6px; border: 1px solid #ccc; cursor: pointer;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  object-fit: cover !important;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  cursor: pointer;
+  display: block;
 }
       position: absolute; top: -6px; right: -6px;
       background: #d00000; color: #fff; border: none; border-radius: 50%;
