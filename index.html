@@ -1194,10 +1194,30 @@
   }
 
   function renderizarRelatorio() {
-    const lista = obterEntregasFiltradasRelatorio();
-    document.getElementById('relTotal').textContent = lista.length;
-    document.getElementById('relPendentes').textContent = lista.filter(e => e.status === 'pendente').length;
-    document.getElementById('relEntregues').textContent = lista.filter(e => e.status === 'entregue').length;
+  const lista = obterEntregasFiltradasRelatorio();
+  document.getElementById('relTotal').textContent = lista.length;
+  document.getElementById('relPendentes').textContent = lista.filter(e => e.status === 'pendente').length;
+  document.getElementById('relEntregues').textContent = lista.filter(e => e.status === 'entregue').length;
+
+  const tbody = document.getElementById('tabelaRelatorio');
+  tbody.innerHTML = '';
+  lista.forEach(e => {
+    const fotos = e.fotos || [];
+    const fotosHtml = fotos.length
+      ? `<div class="rel-fotos">${fotos.map(f => `<img src="${f}" alt="Foto" onclick="abrirModalFoto('${f}')" />`).join('')}</div>`
+      : '<span style="color:#777;">0</span>';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${e.dataHora}</td>
+      <td><strong>Apto ${e.apto}</strong><br/>${e.nome}</td>
+      <td>${e.status === 'pendente' ? '<span class="badge">Pendente</span>' : `<span class="badge ok">Entregue</span><br/><small>${e.dataRetirada}</small>`}</td>
+      <td>${e.recebidoPor || '-'}${e.turnoRecebimento ? `<br/><small>${e.turnoRecebimento}</small>` : ''}</td>
+      <td>${e.entreguePor || '-'}${e.turnoEntrega ? `<br/><small>${e.turnoEntrega}</small>` : ''}</td>
+      <td>${fotosHtml}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
 
     const tbody = document.getElementById('tabelaRelatorio');
     tbody.innerHTML = '';
