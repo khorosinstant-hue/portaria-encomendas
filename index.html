@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Portaria - Controle de Encomendas</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { margin: 0; background: #f2f4f7; color: #1a1a1a; }
@@ -25,13 +26,13 @@
     }
     nav button {
       flex: 1; padding: 14px 6px; border: none; background: transparent;
-      color: #fff; font-size: 14px; font-weight: bold; cursor: pointer;
+      color: #fff; font-size: 13px; font-weight: bold; cursor: pointer;
       border-bottom: 4px solid transparent; white-space: nowrap;
     }
     nav button.ativo {
       background: #1b4332; border-bottom: 4px solid #95d5b2;
     }
-    .tela { display: none; padding: 14px; max-width: 760px; margin: 0 auto; }
+    .tela { display: none; padding: 14px; max-width: 780px; margin: 0 auto; }
     .tela.ativa { display: block; }
 
     .card {
@@ -48,12 +49,16 @@
       border: none; border-radius: 10px; cursor: pointer; margin-bottom: 10px;
       display: flex; align-items: center; justify-content: center; gap: 8px;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-voz { background: #0077b6; color: #fff; }
     .btn-voz.ouvindo { background: #d00000; }
     .btn-foto { background: #e85d04; color: #fff; }
-    .btn-salvar { background: #2b9348; color: #fff; font-size: 19px; }
-    .btn-entregar { background: #1d3557; color: #fff; padding: 12px; font-size: 15px; width: auto; margin: 6px 0 0 0; }
+    .btn-salvar { background: #2b9348; color: #fff; font-size: 18px; }
+    .btn-anexar { background: #0f766e; color: #fff; font-size: 17px; }
+    .btn-entregar { background: #1d3557; color: #fff; padding: 12px 14px; font-size: 15px; width: auto; margin: 6px 6px 0 0; }
+    .btn-add-foto-pendente { background: #e85d04; color: #fff; padding: 12px 14px; font-size: 15px; width: auto; margin: 6px 0 0 0; }
     .btn-secundario { background: #6c757d; color: #fff; padding: 9px 12px; font-size: 14px; border-radius: 8px; border: none; cursor: pointer; }
+    .btn-perigo { background: #d00000; color: #fff; padding: 9px 12px; font-size: 14px; border-radius: 8px; border: none; cursor: pointer; }
     .btn-pequeno-verde { background: #2b9348; color: #fff; padding: 10px 14px; font-size: 14px; font-weight: bold; border-radius: 8px; border: none; cursor: pointer; }
 
     .status-voz {
@@ -61,7 +66,6 @@
       font-weight: bold; min-height: 22px; margin-bottom: 8px;
     }
 
-    /* Resultados filtrados (somente unidades correspondentes) */
     .resultados-busca {
       display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;
     }
@@ -70,22 +74,21 @@
       background: #e9f5ee; border: 2px solid #2d6a4f; border-radius: 10px;
       font-size: 17px; font-weight: bold; color: #1b4332; cursor: pointer;
     }
-    .btn-resultado.selecionado {
-      background: #2d6a4f; color: #fff;
-    }
     .box-selecionado {
       background: #d8f3dc; border: 2px solid #2b9348; border-radius: 10px;
       padding: 12px; margin-bottom: 12px; font-size: 16px;
       display: none; justify-content: space-between; align-items: center; gap: 8px;
     }
+    .alerta-pendente {
+      display: none;
+      background: #e6f4f1; border: 2px solid #0f766e; color: #134e4a;
+      border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 15px;
+    }
 
-    /* Galeria de múltiplas fotos */
     .galeria-fotos {
       display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
     }
-    .foto-thumb-wrap {
-      position: relative; width: 92px; height: 92px;
-    }
+    .foto-thumb-wrap { position: relative; width: 92px; height: 92px; }
     .foto-thumb-wrap img {
       width: 92px; height: 92px; object-fit: cover;
       border-radius: 8px; border: 2px solid #ccc; cursor: pointer;
@@ -96,23 +99,20 @@
       width: 24px; height: 24px; font-size: 13px; font-weight: bold; cursor: pointer;
     }
 
-    .item-entrega {
-      border-bottom: 1px solid #eee; padding: 12px 0;
-    }
-    .item-fotos-mini {
-      display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0;
-    }
+    .item-entrega { border-bottom: 1px solid #eee; padding: 12px 0; }
+    .item-fotos-mini { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
     .item-fotos-mini img {
       width: 72px; height: 72px; object-fit: cover;
       border-radius: 8px; border: 1px solid #ccc; cursor: pointer;
     }
+    .acoes-item { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .badge {
       display: inline-block; padding: 4px 8px; border-radius: 6px;
       font-size: 12px; font-weight: bold; background: #fff3cd; color: #856404;
     }
     .badge.ok { background: #d4edda; color: #155724; }
+    .badge.off { background: #f8d7da; color: #842029; }
 
-    /* Tela de Login */
     #overlayLogin {
       position: fixed; inset: 0; background: #1b4332;
       display: flex; align-items: center; justify-content: center;
@@ -128,9 +128,13 @@
       padding: 8px; border-radius: 8px; font-weight: bold; margin-bottom: 14px; font-size: 14px;
     }
 
-    .grupo-apto {
+    .grupo-apto, .porteiro-card {
       border: 1px solid #dee2e6; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fafafa;
     }
+    .porteiro-topo {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;
+    }
+    .porteiro-acoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .morador-linha {
       display: flex; justify-content: space-between; align-items: center;
       gap: 8px; padding: 6px 0; border-top: 1px dashed #ddd;
@@ -139,7 +143,7 @@
     .form-inline {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;
     }
-    .form-inline input { margin-bottom: 6px; font-size: 15px; padding: 10px; }
+    .form-inline input, .form-inline select { margin-bottom: 6px; font-size: 15px; padding: 10px; }
     .resumo-relatorio {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
     }
@@ -148,9 +152,7 @@
       padding: 10px; text-align: center;
     }
     .stat-box strong { display: block; font-size: 20px; color: #1b4332; }
-    table.relatorio {
-      width: 100%; border-collapse: collapse; font-size: 13px;
-    }
+    table.relatorio { width: 100%; border-collapse: collapse; font-size: 13px; }
     table.relatorio th, table.relatorio td {
       border-bottom: 1px solid #ddd; padding: 8px 6px; text-align: left; vertical-align: top;
     }
@@ -161,6 +163,10 @@
       z-index: 10000; padding: 16px;
     }
     .modal-foto img { max-width: 100%; max-height: 90vh; border-radius: 8px; }
+    .aviso-sync {
+      background: #fff3cd; color: #856404; padding: 8px 12px;
+      font-size: 13px; text-align: center; display: none; font-weight: bold;
+    }
   </style>
 </head>
 <body>
@@ -171,10 +177,17 @@
     <h2>📦 Portaria - Login</h2>
     <div id="infoTurnoLogin" class="turno-info"></div>
     <label for="loginUsuario">Usuário (Porteiro)</label>
-    <select id="loginUsuario"></select>
+    <select id="loginUsuario" onchange="sincronizarTurnoLoginPorPorteiro()"></select>
 
     <label for="loginSenha">Senha</label>
     <input type="password" id="loginSenha" placeholder="Digite sua senha" />
+
+    <label for="loginTurno">Turno de atuação neste login</label>
+    <select id="loginTurno">
+      <option value="Manhã (06:00-14:00)">Manhã (06:00–14:00)</option>
+      <option value="Tarde (14:00-22:00)">Tarde (14:00–22:00)</option>
+      <option value="Noite (22:00-06:00)">Noite (22:00–06:00)</option>
+    </select>
 
     <button type="button" class="btn btn-salvar" onclick="fazerLogin()">ENTRAR NO TURNO</button>
     <div id="erroLogin" style="color:#d00000;text-align:center;font-weight:bold;min-height:20px;font-size:14px;"></div>
@@ -189,22 +202,27 @@
   <img id="imgModal" src="" alt="Foto ampliada" />
 </div>
 
+<!-- INPUT OCULTO PARA ADICIONAR FOTO DIRETO NUMA ENTREGA PENDENTE -->
+<input type="file" id="inputCameraPendente" accept="image/*" capture="environment" style="display:none" onchange="processarFotoPendente(event)" />
+
 <header>
   <span>📦 Portaria</span>
   <div class="header-user">
     <span id="usuarioLogadoLabel"></span>
-    <button type="button" class="btn-sair" onclick="fazerLogout('Logout manual')">Sair</button>
+    <button type="button" class="btn-sair" onclick="fazerLogout()">Sair</button>
   </div>
 </header>
+<div id="avisoSync" class="aviso-sync"></div>
 
 <nav>
   <button id="tab-nova" class="ativo" onclick="abrirTela('nova')">1. Nova</button>
   <button id="tab-pendentes" onclick="abrirTela('pendentes')">2. Pendentes (<span id="contPendentes">0</span>)</button>
   <button id="tab-moradores" onclick="abrirTela('moradores')">3. Moradores</button>
   <button id="tab-relatorio" onclick="abrirTela('relatorio')">4. Relatório</button>
+  <button id="tab-porteiros" onclick="abrirTela('porteiros')">5. Porteiros</button>
 </nav>
 
-<!-- TELA 1: NOVA ENTREGA (BUSCA INTELIGENTE + MÚLTIPLAS FOTOS) -->
+<!-- TELA 1: NOVA ENTREGA -->
 <section id="tela-nova" class="tela ativa">
   <div class="card">
     <button type="button" id="btnVoz" class="btn btn-voz" onclick="iniciarVoz()">
@@ -215,14 +233,14 @@
     <label for="buscaUnidade">Ou digite o nº do Apto / Nome do morador:</label>
     <input type="text" id="buscaUnidade" placeholder="Ex: 102 ou Ana Paula" oninput="filtrarUnidades()" />
 
-    <!-- Aqui só aparecem as unidades correspondentes à busca ou fala -->
     <div id="resultadosBusca" class="resultados-busca"></div>
 
-    <!-- Unidade selecionada -->
     <div id="boxSelecionado" class="box-selecionado">
       <div id="textoSelecionado"></div>
       <button type="button" class="btn-secundario" onclick="limparSelecao()">Trocar</button>
     </div>
+
+    <div id="alertaPendente" class="alerta-pendente"></div>
 
     <input type="file" id="inputCamera" accept="image/*" capture="environment" style="display:none" onchange="processarFoto(event)" />
     <button type="button" class="btn btn-foto" onclick="document.getElementById('inputCamera').click()">
@@ -230,7 +248,11 @@
     </button>
     <div id="galeriaFotosAtuais" class="galeria-fotos"></div>
 
-    <button type="button" class="btn btn-salvar" onclick="salvarEAvisar()">
+    <button type="button" id="btnAnexarPendente" class="btn btn-anexar" style="display:none" onclick="anexarFotosNaPendente()">
+      ➕ ADICIONAR FOTO NA ENTREGA PENDENTE (sem WhatsApp)
+    </button>
+
+    <button type="button" id="btnSalvarEntrega" class="btn btn-salvar" onclick="salvarEAvisar()">
       ✅ SALVAR E AVISAR WHATSAPP
     </button>
   </div>
@@ -241,6 +263,7 @@
   <div class="card">
     <label for="filtroEntrega">Buscar por Apartamento ou Nome:</label>
     <input type="text" id="filtroEntrega" placeholder="Ex: 102 ou Ana" oninput="renderizarEntregas()" />
+    <button type="button" class="btn-secundario" style="margin-bottom:10px;" onclick="carregarEntregas()">↻ Atualizar lista</button>
     <div id="listaEntregas"></div>
   </div>
 </section>
@@ -326,33 +349,139 @@
   </div>
 </section>
 
+<!-- TELA 5: CADASTRO DE PORTEIROS -->
+<section id="tela-porteiros" class="tela">
+  <div class="card">
+    <h3 id="tituloFormPorteiro">Cadastrar Porteiro</h3>
+    <input type="hidden" id="porteiroEditUsuario" />
+
+    <label for="portNome">Nome completo *</label>
+    <input type="text" id="portNome" placeholder="Ex: Carlos Eduardo" />
+
+    <div class="form-inline">
+      <div>
+        <label for="portUsuario">Usuário de login *</label>
+        <input type="text" id="portUsuario" placeholder="Ex: carlos.folguista" autocapitalize="none" />
+      </div>
+      <div>
+        <label for="portTurno">Turno preferencial</label>
+        <select id="portTurno">
+          <option value="Qualquer">Qualquer turno</option>
+          <option value="Folguista">Folguista (múltiplos turnos)</option>
+          <option value="Manhã (06:00-14:00)">Manhã (06:00–14:00)</option>
+          <option value="Tarde (14:00-22:00)">Tarde (14:00–22:00)</option>
+          <option value="Noite (22:00-06:00)">Noite (22:00–06:00)</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="portSenha">Senha (mín. 4 caracteres) *</label>
+    <input type="password" id="portSenha" placeholder="Digite a senha do porteiro" />
+
+    <div class="porteiro-acoes">
+      <button type="button" class="btn-pequeno-verde" onclick="salvarPorteiro()">💾 Salvar Porteiro</button>
+      <button type="button" class="btn-secundario" onclick="limparFormPorteiro()">Cancelar / Limpar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Porteiros Cadastrados</h3>
+    <div id="listaPorteiros"></div>
+  </div>
+</section>
+
 <script>
-  // Porteiros padrão (na Etapa 2 irão para o Supabase)
-  const porteiros = JSON.parse(localStorage.getItem('portaria_porteiros') || 'null') || [
-    { usuario: 'jose', nome: 'José Alberto', senha: '1234' },
-    { usuario: 'porteiro1', nome: 'Porteiro Turno 1', senha: '1234' },
-    { usuario: 'porteiro2', nome: 'Porteiro Turno 2', senha: '1234' }
-  ];
-  localStorage.setItem('portaria_porteiros', JSON.stringify(porteiros));
+  // ===== CONFIGURAÇÃO DO SUPABASE =====
+  const SUPABASE_URL = 'https://autquxkeezcxjuhxspqu.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_9Sy0Os8dq5Pcc2hFCRDDnQ_vkTcPhVg';
+  const BUCKET_FOTOS = 'fotos-encomendas';
 
-  let apartamentos = JSON.parse(localStorage.getItem('portaria_apartamentos') || '[]');
-  let entregas = JSON.parse(localStorage.getItem('portaria_entregas') || '[]');
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  let selecaoAtual = null; // { aptoId, apto, moradorId, nome, zap }
-  let fotosAtuais = [];    // array de base64
+  let porteiros = [];
+  let apartamentos = [];
+  let entregas = [];
+  let selecaoAtual = null;
+  let entregaPendenteAtual = null;
+  let entregaIdParaAddFoto = null;
+  let fotosAtuais = []; // [{ base64, blob }]
 
-  // Dados de exemplo caso vazio (inclui duas "Ana Paula" para você testar o filtro!)
-  if (apartamentos.length === 0) {
-    apartamentos = [
-      { id: '1', apto: '11', obs: '', moradores: [{ id: 'm1', nome: 'Carlos Mendes', zap: '19999991111' }] },
-      { id: '2', apto: '12', obs: '', moradores: [{ id: 'm2', nome: 'Ana Paula Souza', zap: '19999992222' }] },
-      { id: '3', apto: '145', obs: '', moradores: [{ id: 'm3', nome: 'Ana Paula Lima', zap: '19999993333' }] }
-    ];
-    localStorage.setItem('portaria_apartamentos', JSON.stringify(apartamentos));
+  function mostrarAviso(msg) {
+    const el = document.getElementById('avisoSync');
+    if (!msg) { el.style.display = 'none'; el.textContent = ''; return; }
+    el.textContent = msg;
+    el.style.display = 'block';
   }
 
   function normalizarTexto(texto) {
     return (texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  }
+
+  function normalizarUsuario(u) {
+    return normalizarTexto(u).replace(/\s+/g, '.').replace(/[^a-z0-9._-]/g, '');
+  }
+
+  // ===== CARREGAMENTO DO SUPABASE =====
+  async function carregarPorteiros() {
+    const { data, error } = await db.from('porteiros').select('*').order('nome');
+    if (error) {
+      mostrarAviso('Erro ao carregar porteiros: ' + error.message);
+      return;
+    }
+    porteiros = data || [];
+    popularSelectPorteiros();
+    renderizarPorteiros();
+    verificarTurnoESessao();
+  }
+
+  async function carregarApartamentos() {
+    const { data, error } = await db
+      .from('apartamentos')
+      .select('id, apto, obs, moradores (id, nome, zap)')
+      .order('apto');
+    if (error) {
+      mostrarAviso('Erro ao carregar apartamentos: ' + error.message);
+      return;
+    }
+    apartamentos = data || [];
+    renderizarMoradores();
+  }
+
+  async function carregarEntregas() {
+    const { data, error } = await db
+      .from('entregas')
+      .select('*, fotos_entrega (id, url_publica, ordem)')
+      .order('criado_em', { ascending: false })
+      .limit(300);
+    if (error) {
+      mostrarAviso('Erro ao carregar entregas: ' + error.message);
+      return;
+    }
+    entregas = (data || []).map(e => ({
+      id: e.id,
+      aptoId: e.apartamento_id,
+      apto: e.apto,
+      nome: e.nome,
+      dataIso: e.data_iso,
+      dataHora: e.data_hora,
+      recebidoPor: e.recebido_por,
+      turnoRecebimento: e.turno_recebimento || '',
+      status: e.status,
+      dataRetirada: e.data_retirada || '',
+      entreguePor: e.entregue_por || '',
+      turnoEntrega: e.turno_entrega || '',
+      fotos: (e.fotos_entrega || []).sort((a, b) => a.ordem - b.ordem).map(f => f.url_publica)
+    }));
+    atualizarContador();
+    renderizarEntregas();
+    renderizarRelatorio();
+    if (selecaoAtual) atualizarEstadoPendente();
+  }
+
+  async function inicializarTudo() {
+    mostrarAviso('Sincronizando com o Supabase...');
+    await Promise.all([carregarPorteiros(), carregarApartamentos(), carregarEntregas()]);
+    mostrarAviso('');
   }
 
   // ===== CONTROLE DE TURNOS (06:00, 14:00 e 22:00) =====
@@ -361,7 +490,6 @@
     const diaStr = data.toISOString().slice(0, 10);
     if (h >= 6 && h < 14) return { chave: `${diaStr}_M`, nome: 'Manhã (06:00 às 14:00)' };
     if (h >= 14 && h < 22) return { chave: `${diaStr}_T`, nome: 'Tarde (14:00 às 22:00)' };
-    // Noite (22:00 às 05:59)
     if (h < 6) {
       const ontem = new Date(data);
       ontem.setDate(ontem.getDate() - 1);
@@ -370,20 +498,44 @@
     return { chave: `${diaStr}_N`, nome: 'Noite (22:00 às 06:00)' };
   }
 
+  function turnoPadraoRelogio(data = new Date()) {
+    const h = data.getHours();
+    if (h >= 6 && h < 14) return 'Manhã (06:00-14:00)';
+    if (h >= 14 && h < 22) return 'Tarde (14:00-22:00)';
+    return 'Noite (22:00-06:00)';
+  }
+
   function obterSessao() {
     try { return JSON.parse(localStorage.getItem('portaria_sessao') || 'null'); }
     catch { return null; }
   }
 
+  function sincronizarTurnoLoginPorPorteiro() {
+    const usuario = document.getElementById('loginUsuario').value;
+    const p = porteiros.find(x => x.usuario === usuario);
+    const selTurno = document.getElementById('loginTurno');
+    const padrao = turnoPadraoRelogio();
+    if (p && p.turno && p.turno !== 'Qualquer' && p.turno !== 'Folguista') {
+      selTurno.value = p.turno;
+    } else {
+      selTurno.value = padrao;
+    }
+  }
+
   function popularSelectPorteiros() {
     const sel = document.getElementById('loginUsuario');
     sel.innerHTML = '';
-    porteiros.forEach(p => {
+    const ativos = porteiros.filter(p => p.ativo !== false);
+    ativos.forEach(p => {
       const opt = document.createElement('option');
       opt.value = p.usuario;
-      opt.textContent = `${p.nome} (${p.usuario})`;
+      const turnoTag = p.turno === 'Folguista'
+        ? ' — Folguista'
+        : (p.turno && p.turno !== 'Qualquer' ? ` — ${p.turno}` : '');
+      opt.textContent = `${p.nome} (${p.usuario})${turnoTag}`;
       sel.appendChild(opt);
     });
+    sincronizarTurnoLoginPorPorteiro();
   }
 
   function verificarTurnoESessao() {
@@ -391,27 +543,28 @@
     document.getElementById('infoTurnoLogin').textContent = `Turno atual: ${turno.nome}`;
 
     const sessao = obterSessao();
-    if (!sessao || sessao.turnoChave !== turno.chave) {
-      if (sessao && sessao.turnoChave !== turno.chave) {
-        localStorage.removeItem('portaria_sessao');
-      }
+    const usuarioValido = sessao && (porteiros.length === 0 || porteiros.some(p => p.usuario === sessao.usuario && p.ativo !== false));
+    if (!sessao || sessao.turnoChave !== turno.chave || !usuarioValido) {
+      localStorage.removeItem('portaria_sessao');
       document.getElementById('overlayLogin').style.display = 'flex';
       document.getElementById('usuarioLogadoLabel').textContent = '';
       return;
     }
 
     document.getElementById('overlayLogin').style.display = 'none';
-    document.getElementById('usuarioLogadoLabel').textContent = `${sessao.nome}`;
+    const tagTurno = sessao.turnoEscolhido ? ` · ${sessao.turnoEscolhido.split(' ')[0]}` : '';
+    document.getElementById('usuarioLogadoLabel').textContent = `${sessao.nome}${tagTurno}`;
   }
 
   function fazerLogin() {
     const usuario = document.getElementById('loginUsuario').value;
     const senha = document.getElementById('loginSenha').value;
+    const turnoEscolhido = document.getElementById('loginTurno').value;
     const erro = document.getElementById('erroLogin');
 
-    const p = porteiros.find(x => x.usuario === usuario && x.senha === senha);
+    const p = porteiros.find(x => x.usuario === usuario && x.ativo !== false && x.senha === senha);
     if (!p) {
-      erro.textContent = 'Senha incorreta.';
+      erro.textContent = 'Usuário inativo ou senha incorreta.';
       return;
     }
 
@@ -421,6 +574,7 @@
       nome: p.nome,
       turnoChave: turno.chave,
       turnoNome: turno.nome,
+      turnoEscolhido,
       loginEm: new Date().toISOString()
     };
     localStorage.setItem('portaria_sessao', JSON.stringify(sessao));
@@ -434,7 +588,6 @@
     verificarTurnoESessao();
   }
 
-  // Checa a cada 10 segundos se virou 06:00, 14:00 ou 22:00
   setInterval(verificarTurnoESessao, 10000);
 
   // ===== NAVEGAÇÃO =====
@@ -443,12 +596,121 @@
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('ativo'));
     document.getElementById('tela-' + nome).classList.add('ativa');
     document.getElementById('tab-' + nome).classList.add('ativo');
-    if (nome === 'pendentes') renderizarEntregas();
-    if (nome === 'moradores') renderizarMoradores();
-    if (nome === 'relatorio') renderizarRelatorio();
+    if (nome === 'pendentes') carregarEntregas();
+    if (nome === 'moradores') carregarApartamentos();
+    if (nome === 'relatorio') carregarEntregas();
+    if (nome === 'porteiros') carregarPorteiros();
   }
 
-  // ===== BUSCA INTELIGENTE (SÓ MOSTRA QUEM BATE COM A FALA/BUSCA) =====
+  // ===== CADASTRO DE PORTEIROS (SUPABASE) =====
+  async function salvarPorteiro() {
+    const editUsuario = document.getElementById('porteiroEditUsuario').value;
+    const nome = document.getElementById('portNome').value.trim();
+    const usuario = normalizarUsuario(document.getElementById('portUsuario').value);
+    const turno = document.getElementById('portTurno').value;
+    const senha = document.getElementById('portSenha').value;
+
+    if (!nome || !usuario) return alert('Preencha o nome completo e o usuário de login.');
+    if (senha.length < 4) return alert('A senha deve ter pelo menos 4 caracteres.');
+
+    if (editUsuario) {
+      const { error } = await db
+        .from('porteiros')
+        .update({ nome, turno, senha })
+        .eq('usuario', editUsuario);
+      if (error) return alert('Erro ao atualizar: ' + error.message);
+      alert('Porteiro atualizado.');
+    } else {
+      const { error } = await db
+        .from('porteiros')
+        .insert({ usuario, nome, turno, senha, ativo: true });
+      if (error) return alert('Erro ao cadastrar: ' + error.message);
+      alert('Porteiro cadastrado.');
+    }
+
+    limparFormPorteiro();
+    await carregarPorteiros();
+  }
+
+  function editarPorteiro(usuario) {
+    const p = porteiros.find(x => x.usuario === usuario);
+    if (!p) return;
+    document.getElementById('tituloFormPorteiro').textContent = `Editando: ${p.nome}`;
+    document.getElementById('porteiroEditUsuario').value = p.usuario;
+    document.getElementById('portNome').value = p.nome;
+    document.getElementById('portUsuario').value = p.usuario;
+    document.getElementById('portUsuario').disabled = true;
+    document.getElementById('portTurno').value = p.turno || 'Qualquer';
+    document.getElementById('portSenha').value = p.senha;
+  }
+
+  function limparFormPorteiro() {
+    document.getElementById('tituloFormPorteiro').textContent = 'Cadastrar Porteiro';
+    document.getElementById('porteiroEditUsuario').value = '';
+    document.getElementById('portNome').value = '';
+    document.getElementById('portUsuario').value = '';
+    document.getElementById('portUsuario').disabled = false;
+    document.getElementById('portTurno').value = 'Qualquer';
+    document.getElementById('portSenha').value = '';
+  }
+
+  async function alternarStatusPorteiro(usuario) {
+    const p = porteiros.find(x => x.usuario === usuario);
+    if (!p) return;
+    const sessao = obterSessao();
+    const ativosCount = porteiros.filter(x => x.ativo !== false).length;
+
+    if (p.ativo !== false) {
+      if (ativosCount <= 1) return alert('É preciso manter pelo menos 1 porteiro ativo.');
+      if (sessao && sessao.usuario === usuario) return alert('Você não pode desativar o usuário que está logado agora.');
+    }
+
+    const { error } = await db
+      .from('porteiros')
+      .update({ ativo: !(p.ativo !== false) })
+      .eq('usuario', usuario);
+    if (error) return alert('Erro ao alterar status: ' + error.message);
+    await carregarPorteiros();
+  }
+
+  async function excluirPorteiro(usuario) {
+    const sessao = obterSessao();
+    if (sessao && sessao.usuario === usuario) return alert('Você não pode excluir o usuário que está logado agora.');
+    const restantesAtivos = porteiros.filter(x => x.usuario !== usuario && x.ativo !== false).length;
+    if (restantesAtivos === 0) return alert('É preciso manter pelo menos 1 porteiro ativo.');
+    if (!confirm(`Remover o porteiro "${usuario}"? O histórico das entregas será mantido.`)) return;
+
+    const { error } = await db.from('porteiros').delete().eq('usuario', usuario);
+    if (error) return alert('Erro ao excluir: ' + error.message);
+    await carregarPorteiros();
+  }
+
+  function renderizarPorteiros() {
+    const divLista = document.getElementById('listaPorteiros');
+    divLista.innerHTML = '';
+    porteiros.forEach(p => {
+      const ativo = p.ativo !== false;
+      const card = document.createElement('div');
+      card.className = 'porteiro-card';
+      card.innerHTML = `
+        <div class="porteiro-topo">
+          <div>
+            <strong>${p.nome}</strong> <span style="color:#555;">(${p.usuario})</span><br/>
+            <small>Turno: ${p.turno || 'Qualquer'}</small>
+          </div>
+          <span class="badge ${ativo ? 'ok' : 'off'}">${ativo ? 'Ativo' : 'Inativo'}</span>
+        </div>
+        <div class="porteiro-acoes">
+          <button type="button" class="btn-secundario" onclick="editarPorteiro('${p.usuario}')">Editar</button>
+          <button type="button" class="btn-secundario" onclick="alternarStatusPorteiro('${p.usuario}')">${ativo ? 'Desativar' : 'Ativar'}</button>
+          <button type="button" class="btn-perigo" onclick="excluirPorteiro('${p.usuario}')">Excluir</button>
+        </div>
+      `;
+      divLista.appendChild(card);
+    });
+  }
+
+  // ===== BUSCA INTELIGENTE =====
   function buscarCorrespondencias(termoRaw) {
     const termo = normalizarTexto(termoRaw);
     if (!termo) return [];
@@ -461,29 +723,18 @@
       .filter(p => p.length >= 2);
 
     const encontrados = [];
-
     apartamentos.forEach(ap => {
       const aptoNorm = normalizarTexto(ap.apto);
       const bateNumero = numeros && numeros.some(n => aptoNorm.includes(n));
-
       (ap.moradores || []).forEach(m => {
         const nomeNorm = normalizarTexto(m.nome);
-        let bateNome = false;
-        if (palavras.length > 0) {
-          bateNome = palavras.every(p => nomeNorm.includes(p)) || nomeNorm.includes(palavras.join(' '));
-        }
-
-        if (bateNumero && (palavras.length === 0 || bateNome)) {
-          encontrados.push({ aptoId: ap.id, apto: ap.apto, moradorId: m.id, nome: m.nome, zap: m.zap });
-        } else if (!numeros && bateNome) {
-          encontrados.push({ aptoId: ap.id, apto: ap.apto, moradorId: m.id, nome: m.nome, zap: m.zap });
-        } else if (aptoNorm.includes(termo) || nomeNorm.includes(termo)) {
+        const bateNome = palavras.length > 0 && (palavras.every(p => nomeNorm.includes(p)) || nomeNorm.includes(palavras.join(' ')));
+        if ((bateNumero && (palavras.length === 0 || bateNome)) || (!numeros && bateNome) || aptoNorm.includes(termo) || nomeNorm.includes(termo)) {
           encontrados.push({ aptoId: ap.id, apto: ap.apto, moradorId: m.id, nome: m.nome, zap: m.zap });
         }
       });
     });
 
-    // Remove duplicados
     const unicos = [];
     const chaves = new Set();
     encontrados.forEach(e => {
@@ -496,14 +747,8 @@
   function renderizarResultadosBusca(lista) {
     const container = document.getElementById('resultadosBusca');
     container.innerHTML = '';
-
     if (lista.length === 0) return;
-
-    if (lista.length === 1) {
-      selecionarUnidade(lista[0]);
-      return;
-    }
-
+    if (lista.length === 1) { selecionarUnidade(lista[0]); return; }
     lista.forEach(item => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -516,12 +761,9 @@
 
   function filtrarUnidades() {
     const termo = document.getElementById('buscaUnidade').value;
-    if (!termo.trim()) {
-      document.getElementById('resultadosBusca').innerHTML = '';
-      return;
-    }
-    const lista = buscarCorrespondencias(termo);
     const container = document.getElementById('resultadosBusca');
+    if (!termo.trim()) { container.innerHTML = ''; return; }
+    const lista = buscarCorrespondencias(termo);
     container.innerHTML = '';
     if (lista.length === 0) {
       container.innerHTML = '<div style="color:#666;font-size:14px;">Nenhuma unidade encontrada.</div>';
@@ -537,17 +779,57 @@
     });
   }
 
+  function encontrarEntregaPendente(item) {
+    return entregas.find(e =>
+      e.status === 'pendente' &&
+      normalizarTexto(e.apto) === normalizarTexto(item.apto) &&
+      normalizarTexto(e.nome) === normalizarTexto(item.nome)
+    ) || null;
+  }
+
+  function atualizarEstadoPendente() {
+    const alerta = document.getElementById('alertaPendente');
+    const btnAnexar = document.getElementById('btnAnexarPendente');
+    const btnSalvar = document.getElementById('btnSalvarEntrega');
+
+    if (!selecaoAtual) {
+      entregaPendenteAtual = null;
+      alerta.style.display = 'none';
+      btnAnexar.style.display = 'none';
+      btnSalvar.textContent = '✅ SALVAR E AVISAR WHATSAPP';
+      return;
+    }
+
+    entregaPendenteAtual = encontrarEntregaPendente(selecaoAtual);
+    if (entregaPendenteAtual) {
+      const qtd = (entregaPendenteAtual.fotos || []).length;
+      alerta.innerHTML = `📦 <strong>Já existe encomenda aguardando retirada</strong> (${entregaPendenteAtual.dataHora}, ${qtd} foto(s)).<br/>Tire a foto e toque no botão verde-água abaixo para <strong>só anexar sem reenviar WhatsApp</strong>.`;
+      alerta.style.display = 'block';
+      btnAnexar.style.display = 'flex';
+      btnSalvar.textContent = '✅ CRIAR NOVA ENTREGA E AVISAR WHATSAPP';
+    } else {
+      alerta.style.display = 'none';
+      btnAnexar.style.display = 'none';
+      btnSalvar.textContent = '✅ SALVAR E AVISAR WHATSAPP';
+    }
+  }
+
   function selecionarUnidade(item) {
     selecaoAtual = item;
     document.getElementById('resultadosBusca').innerHTML = '';
     document.getElementById('buscaUnidade').value = '';
     document.getElementById('textoSelecionado').innerHTML = `<strong>Apto ${item.apto}</strong><br/>${item.nome}`;
     document.getElementById('boxSelecionado').style.display = 'flex';
+    atualizarEstadoPendente();
   }
 
   function limparSelecao() {
     selecaoAtual = null;
+    entregaPendenteAtual = null;
     document.getElementById('boxSelecionado').style.display = 'none';
+    document.getElementById('alertaPendente').style.display = 'none';
+    document.getElementById('btnAnexarPendente').style.display = 'none';
+    document.getElementById('btnSalvarEntrega').textContent = '✅ SALVAR E AVISAR WHATSAPP';
     document.getElementById('statusVoz').textContent = '';
   }
 
@@ -556,30 +838,23 @@
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const status = document.getElementById('statusVoz');
     const btn = document.getElementById('btnVoz');
-
-    if (!SpeechRecognition) {
-      alert('Este navegador não suporta comando de voz. Use o Google Chrome no Android.');
-      return;
-    }
+    if (!SpeechRecognition) return alert('Este navegador não suporta comando de voz. Use o Google Chrome no Android.');
 
     const recognition = new SpeechRecognition();
     recognition.lang = 'pt-BR';
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
-
     btn.classList.add('ouvindo');
     status.textContent = 'Ouvindo... Diga o apartamento ou o nome (ex: "Ana Paula")';
 
     recognition.onresult = (event) => {
       const falado = event.results[0][0].transcript;
       const lista = buscarCorrespondencias(falado);
-
       if (lista.length === 0) {
         status.textContent = `⚠️ Não achei "${falado}". Tente digitar abaixo.`;
         document.getElementById('resultadosBusca').innerHTML = '';
         return;
       }
-
       if (lista.length === 1) {
         selecionarUnidade(lista[0]);
         status.textContent = `✅ Selecionado: Apto ${lista[0].apto} - ${lista[0].nome}`;
@@ -588,20 +863,13 @@
         renderizarResultadosBusca(lista);
       }
     };
-
-    recognition.onerror = () => {
-      status.textContent = 'Não foi possível ouvir. Tente novamente ou digite abaixo.';
-    };
-
+    recognition.onerror = () => { status.textContent = 'Não foi possível ouvir. Tente novamente ou digite abaixo.'; };
     recognition.onend = () => btn.classList.remove('ouvindo');
     recognition.start();
   }
 
-  // ===== MÚLTIPLAS FOTOS =====
-  function processarFoto(event) {
-    const arquivo = event.target.files[0];
-    if (!arquivo) return;
-
+  // ===== MÚLTIPLAS FOTOS (UPLOAD PARA STORAGE) =====
+  function redimensionarParaFoto(arquivo, callback) {
     const leitor = new FileReader();
     leitor.onload = function(e) {
       const img = new Image();
@@ -611,17 +879,97 @@
         const escala = Math.min(1, maxLargura / img.width);
         canvas.width = img.width * escala;
         canvas.height = img.height * escala;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
 
         const base64 = canvas.toDataURL('image/jpeg', 0.65);
-        fotosAtuais.push(base64);
-        renderizarGaleriaFotosAtuais();
+        canvas.toBlob(blob => callback({ base64, blob }), 'image/jpeg', 0.65);
       };
       img.src = e.target.result;
     };
     leitor.readAsDataURL(arquivo);
-    event.target.value = ''; // permite tirar outra foto em seguida
+  }
+
+  function processarFoto(event) {
+    const arquivo = event.target.files[0];
+    if (!arquivo) return;
+    redimensionarParaFoto(arquivo, foto => {
+      fotosAtuais.push(foto);
+      renderizarGaleriaFotosAtuais();
+    });
+    event.target.value = '';
+  }
+
+  async function uploadFotosParaEntrega(entregaId, listaFotos, ordemInicial = 0) {
+    for (let i = 0; i < listaFotos.length; i++) {
+      const path = `${entregaId}/${Date.now()}-${ordemInicial + i}.jpg`;
+      const { error: errUp } = await db.storage
+        .from(BUCKET_FOTOS)
+        .upload(path, listaFotos[i].blob, { contentType: 'image/jpeg', upsert: false });
+      if (errUp) throw errUp;
+
+      const { data: pub } = db.storage.from(BUCKET_FOTOS).getPublicUrl(path);
+      const { error: errFoto } = await db.from('fotos_entrega').insert({
+        entrega_id: entregaId,
+        storage_path: path,
+        url_publica: pub.publicUrl,
+        ordem: ordemInicial + i
+      });
+      if (errFoto) throw errFoto;
+    }
+  }
+
+  async function anexarFotosNaPendente() {
+    if (!entregaPendenteAtual) return alert('Nenhuma entrega pendente selecionada.');
+    if (fotosAtuais.length === 0) return alert('Tire pelo menos uma foto antes de anexar.');
+
+    const btn = document.getElementById('btnAnexarPendente');
+    btn.disabled = true;
+    btn.textContent = '⏳ Anexando foto(s)...';
+
+    try {
+      const ordemBase = (entregaPendenteAtual.fotos || []).length;
+      await uploadFotosParaEntrega(entregaPendenteAtual.id, fotosAtuais, ordemBase);
+
+      fotosAtuais = [];
+      renderizarGaleriaFotosAtuais();
+      await carregarEntregas();
+      alert('✅ Foto(s) adicionada(s) na encomenda pendente sem enviar nova mensagem!');
+      limparSelecao();
+    } catch (err) {
+      alert('Erro ao anexar foto: ' + (err.message || err));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '➕ ADICIONAR FOTO NA ENTREGA PENDENTE (sem WhatsApp)';
+    }
+  }
+
+  function abrirCameraParaPendente(entregaId) {
+    entregaIdParaAddFoto = entregaId;
+    document.getElementById('inputCameraPendente').click();
+  }
+
+  function processarFotoPendente(event) {
+    const arquivo = event.target.files[0];
+    if (!arquivo || !entregaIdParaAddFoto) return;
+
+    const entregaAlvo = entregas.find(e => e.id === entregaIdParaAddFoto);
+    const targetId = entregaIdParaAddFoto;
+    entregaIdParaAddFoto = null;
+    event.target.value = '';
+
+    mostrarAviso('Enviando nova foto para a encomenda...');
+    redimensionarParaFoto(arquivo, async foto => {
+      try {
+        const ordemBase = entregaAlvo ? (entregaAlvo.fotos || []).length : 0;
+        await uploadFotosParaEntrega(targetId, [foto], ordemBase);
+        await carregarEntregas();
+        mostrarAviso('');
+        alert('✅ Foto adicionada à encomenda pendente!');
+      } catch (err) {
+        mostrarAviso('');
+        alert('Erro ao adicionar foto: ' + (err.message || err));
+      }
+    });
   }
 
   function removerFotoAtual(idx) {
@@ -637,7 +985,7 @@
       const wrap = document.createElement('div');
       wrap.className = 'foto-thumb-wrap';
       wrap.innerHTML = `
-        <img src="${f}" onclick="abrirModalFoto('${f}')" />
+        <img src="${f.base64}" onclick="abrirModalFoto('${f.base64}')" />
         <button type="button" class="btn-rem-foto" onclick="removerFotoAtual(${idx})">×</button>
       `;
       galeria.appendChild(wrap);
@@ -649,61 +997,77 @@
     document.getElementById('modalFoto').style.display = 'flex';
   }
 
-  // ===== SALVAR ENTREGA E AVISAR WHATSAPP =====
-  function salvarEAvisar() {
-    if (!selecaoAtual) {
-      alert('Selecione o apartamento/morador antes de salvar.');
-      return;
+  // ===== ENTREGAS & WHATSAPP (SUPABASE) =====
+  async function salvarEAvisar() {
+    if (!selecaoAtual) return alert('Selecione o apartamento/morador antes de salvar.');
+    const btn = document.getElementById('btnSalvarEntrega');
+    btn.disabled = true;
+    btn.textContent = '⏳ Salvando na nuvem...';
+
+    try {
+      const sessao = obterSessao();
+      const agora = new Date();
+      const dataIso = agora.toISOString().slice(0, 10);
+      const dataHora = agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+      const { data: entregaCriada, error: errEntrega } = await db
+        .from('entregas')
+        .insert({
+          apartamento_id: selecaoAtual.aptoId,
+          apto: selecaoAtual.apto,
+          nome: selecaoAtual.nome,
+          data_iso: dataIso,
+          data_hora: dataHora,
+          recebido_por: sessao ? sessao.nome : 'Não identificado',
+          turno_recebimento: sessao ? (sessao.turnoEscolhido || '') : '',
+          status: 'pendente'
+        })
+        .select('id')
+        .single();
+
+      if (errEntrega) throw errEntrega;
+
+      if (fotosAtuais.length > 0) {
+        await uploadFotosParaEntrega(entregaCriada.id, fotosAtuais, 0);
+      }
+
+      let telefone = (selecaoAtual.zap || '').replace(/\D/g, '');
+      if (telefone.length <= 11) telefone = '55' + telefone;
+      const mensagem = `Olá, ${selecaoAtual.nome}! Chegou uma encomenda para o Apto ${selecaoAtual.apto} na portaria (${dataHora}).`;
+      const urlZap = `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
+
+      limparSelecao();
+      fotosAtuais = [];
+      renderizarGaleriaFotosAtuais();
+      await carregarEntregas();
+
+      // Abre na mesma aba para evitar acumular páginas em branco no navegador do tablet/celular
+      window.location.href = urlZap;
+    } catch (err) {
+      alert('Erro ao salvar no Supabase: ' + (err.message || err));
+    } finally {
+      btn.disabled = false;
+      atualizarEstadoPendente();
     }
-
-    const sessao = obterSessao();
-    const agora = new Date();
-    const dataIso = agora.toISOString().slice(0, 10);
-    const dataHora = agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-
-    const novaEntrega = {
-      id: Date.now().toString(),
-      aptoId: selecaoAtual.aptoId,
-      apto: selecaoAtual.apto,
-      nome: selecaoAtual.nome,
-      fotos: [...fotosAtuais],
-      dataIso: dataIso,
-      dataHora: dataHora,
-      recebidoPor: sessao ? sessao.nome : 'Não identificado',
-      status: 'pendente',
-      dataRetirada: '',
-      entreguePor: ''
-    };
-
-    entregas.unshift(novaEntrega);
-    localStorage.setItem('portaria_entregas', JSON.stringify(entregas));
-
-    const qtdFotos = fotosAtuais.length;
-    let telefone = (selecaoAtual.zap || '').replace(/\D/g, '');
-    if (telefone.length <= 11) telefone = '55' + telefone;
-    const mensagem = `Olá, ${selecaoAtual.nome}! Chegou uma encomenda para o Apto ${selecaoAtual.apto} na portaria (${dataHora}).`;
-    const urlZap = `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
-
-    // Limpa tela
-    limparSelecao();
-    fotosAtuais = [];
-    renderizarGaleriaFotosAtuais();
-    atualizarContador();
-
-    window.open(urlZap, '_blank');
   }
 
-  function marcarEntregue(id) {
-    const item = entregas.find(e => e.id === id);
-    if (!item) return;
+  async function marcarEntregue(id) {
     const sessao = obterSessao();
     const agora = new Date();
-    item.status = 'entregue';
-    item.dataRetirada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    item.entreguePor = sessao ? sessao.nome : 'Não identificado';
-    localStorage.setItem('portaria_entregas', JSON.stringify(entregas));
-    renderizarEntregas();
-    atualizarContador();
+    const dataRetirada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+    const { error } = await db
+      .from('entregas')
+      .update({
+        status: 'entregue',
+        data_retirada: dataRetirada,
+        entregue_por: sessao ? sessao.nome : 'Não identificado',
+        turno_entrega: sessao ? (sessao.turnoEscolhido || '') : ''
+      })
+      .eq('id', id);
+
+    if (error) return alert('Erro ao dar baixa: ' + error.message);
+    await carregarEntregas();
   }
 
   function renderizarEntregas() {
@@ -714,86 +1078,69 @@
     const filtradas = entregas.filter(e =>
       normalizarTexto(e.apto).includes(filtro) || normalizarTexto(e.nome).includes(filtro)
     );
-
-    if (filtradas.length === 0) {
-      lista.innerHTML = '<p>Nenhuma encomenda encontrada.</p>';
-      return;
-    }
+    if (filtradas.length === 0) { lista.innerHTML = '<p>Nenhuma encomenda encontrada.</p>'; return; }
 
     filtradas.forEach(e => {
-      const fotos = e.fotos || (e.foto ? [e.foto] : []);
-      const fotosHtml = fotos.map(f => `<img src="${f}" onclick="abrirModalFoto('${f}')" />`).join('');
+      const fotosHtml = (e.fotos || []).map(f => `<img src="${f}" onclick="abrirModalFoto('${f}')" />`).join('');
       const div = document.createElement('div');
       div.className = 'item-entrega';
       div.innerHTML = `
         <strong>Apto ${e.apto} — ${e.nome}</strong><br/>
-        <small>Chegou: ${e.dataHora} | Recebido por: ${e.recebidoPor || '-'}</small>
+        <small>Chegou: ${e.dataHora} | Recebido por: ${e.recebidoPor || '-'}${e.turnoRecebimento ? ` (${e.turnoRecebimento})` : ''}</small>
         <div class="item-fotos-mini">${fotosHtml || '<small style="color:#777;">Sem foto</small>'}</div>
         ${e.status === 'pendente'
-          ? `<span class="badge">Aguardando retirada</span><br/><button class="btn btn-entregar" onclick="marcarEntregue('${e.id}')">📦 Marcar como Entregue</button>`
-          : `<span class="badge ok">Entregue em ${e.dataRetirada} por ${e.entreguePor || '-'}</span>`
+          ? `<span class="badge">Aguardando retirada</span>
+             <div class="acoes-item">
+               <button class="btn btn-entregar" onclick="marcarEntregue('${e.id}')">📦 Marcar como Entregue</button>
+               <button class="btn btn-add-foto-pendente" onclick="abrirCameraParaPendente('${e.id}')">📷 + Foto</button>
+             </div>`
+          : `<span class="badge ok">Entregue em ${e.dataRetirada} por ${e.entreguePor || '-'}${e.turnoEntrega ? ` (${e.turnoEntrega})` : ''}</span>`
         }
       `;
       lista.appendChild(div);
     });
   }
 
-  // ===== MORADORES =====
-  function salvarDadosApartamentos() {
-    localStorage.setItem('portaria_apartamentos', JSON.stringify(apartamentos));
-    renderizarMoradores();
-  }
-
-  function adicionarMorador() {
+  // ===== MORADORES (SUPABASE) =====
+  async function adicionarMorador() {
     const apto = document.getElementById('cadApto').value.trim();
     const nome = document.getElementById('cadNome').value.trim();
     const zap = document.getElementById('cadZap').value.trim();
     const obs = document.getElementById('cadObs').value.trim();
-
-    if (!apto || !nome || !zap) {
-      alert('Preencha Apartamento, Nome e WhatsApp.');
-      return;
-    }
+    if (!apto || !nome || !zap) return alert('Preencha Apartamento, Nome e WhatsApp.');
 
     let ap = apartamentos.find(a => normalizarTexto(a.apto) === normalizarTexto(apto));
     if (!ap) {
-      ap = { id: 'ap_' + Date.now(), apto, obs, moradores: [] };
-      apartamentos.push(ap);
+      const { data, error } = await db.from('apartamentos').insert({ apto, obs }).select().single();
+      if (error) return alert('Erro ao criar apartamento: ' + error.message);
+      ap = data;
     } else if (obs) {
-      ap.obs = obs;
+      await db.from('apartamentos').update({ obs }).eq('id', ap.id);
     }
 
-    const existente = ap.moradores.find(m => normalizarTexto(m.nome) === normalizarTexto(nome));
-    if (existente) {
-      existente.nome = nome;
-      existente.zap = zap;
-    } else {
-      ap.moradores.push({ id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000), nome, zap });
-    }
+    const { error: errM } = await db.from('moradores').insert({ apartamento_id: ap.id, nome, zap });
+    if (errM) return alert('Erro ao salvar morador: ' + errM.message);
 
-    salvarDadosApartamentos();
     document.getElementById('cadNome').value = '';
     document.getElementById('cadZap').value = '';
-    alert(`Morador salvo no Apto ${ap.apto}!`);
+    alert(`Morador salvo no Apto ${apto}!`);
+    await carregarApartamentos();
   }
 
-  function adicionarMoradorRapido(aptoId) {
+  async function adicionarMoradorRapido(aptoId) {
     const nome = document.getElementById(`rapido_nome_${aptoId}`).value.trim();
     const zap = document.getElementById(`rapido_zap_${aptoId}`).value.trim();
     if (!nome || !zap) return alert('Informe nome e WhatsApp.');
-    const ap = apartamentos.find(a => a.id === aptoId);
-    if (!ap) return;
-    ap.moradores.push({ id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000), nome, zap });
-    salvarDadosApartamentos();
+    const { error } = await db.from('moradores').insert({ apartamento_id: aptoId, nome, zap });
+    if (error) return alert('Erro ao adicionar morador: ' + error.message);
+    await carregarApartamentos();
   }
 
-  function excluirMorador(aptoId, moradorId) {
+  async function excluirMorador(aptoId, moradorId) {
     if (!confirm('Remover este morador?')) return;
-    const ap = apartamentos.find(a => a.id === aptoId);
-    if (!ap) return;
-    ap.moradores = ap.moradores.filter(m => m.id !== moradorId);
-    if (ap.moradores.length === 0) apartamentos = apartamentos.filter(a => a.id !== aptoId);
-    salvarDadosApartamentos();
+    const { error } = await db.from('moradores').delete().eq('id', moradorId);
+    if (error) return alert('Erro ao remover: ' + error.message);
+    await carregarApartamentos();
   }
 
   function renderizarMoradores() {
@@ -851,16 +1198,15 @@
 
     const tbody = document.getElementById('tabelaRelatorio');
     tbody.innerHTML = '';
-
     lista.forEach(e => {
-      const qtdFotos = (e.fotos ? e.fotos.length : (e.foto ? 1 : 0));
+      const qtdFotos = (e.fotos ? e.fotos.length : 0);
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td>${e.dataHora}</td>
         <td><strong>Apto ${e.apto}</strong><br/>${e.nome}</td>
         <td>${e.status === 'pendente' ? '<span class="badge">Pendente</span>' : `<span class="badge ok">Entregue</span><br/><small>${e.dataRetirada}</small>`}</td>
-        <td>${e.recebidoPor || '-'}</td>
-        <td>${e.entreguePor || '-'}</td>
+        <td>${e.recebidoPor || '-'}${e.turnoRecebimento ? `<br/><small>${e.turnoRecebimento}</small>` : ''}</td>
+        <td>${e.entreguePor || '-'}${e.turnoEntrega ? `<br/><small>${e.turnoEntrega}</small>` : ''}</td>
         <td>${qtdFotos}</td>
       `;
       tbody.appendChild(tr);
@@ -869,10 +1215,9 @@
 
   function exportarCSV() {
     const lista = obterEntregasFiltradasRelatorio();
-    const linhas = [['Data/Hora', 'Apartamento', 'Morador', 'Status', 'Recebido por', 'Entregue por', 'Data Retirada', 'Qtd Fotos']];
+    const linhas = [['Data/Hora', 'Apartamento', 'Morador', 'Status', 'Recebido por', 'Turno Recebimento', 'Entregue por', 'Turno Entrega', 'Data Retirada', 'Qtd Fotos']];
     lista.forEach(e => {
-      const qtdFotos = (e.fotos ? e.fotos.length : (e.foto ? 1 : 0));
-      linhas.push([e.dataHora, e.apto, e.nome, e.status, e.recebidoPor || '', e.entreguePor || '', e.dataRetirada || '', qtdFotos]);
+      linhas.push([e.dataHora, e.apto, e.nome, e.status, e.recebidoPor || '', e.turnoRecebimento || '', e.entreguePor || '', e.turnoEntrega || '', e.dataRetirada || '', (e.fotos || []).length]);
     });
     const csv = linhas.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -888,9 +1233,9 @@
     document.getElementById('contPendentes').textContent = entregas.filter(e => e.status === 'pendente').length;
   }
 
-  popularSelectPorteiros();
-  verificarTurnoESessao();
-  atualizarContador();
+    inicializarTudo();
 </script>
+<script src="correcoes.js"></script>
+<script src="seguranca.js"></script>
 </body>
 </html>
