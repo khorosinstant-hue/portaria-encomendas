@@ -43,7 +43,7 @@ function selecionarUnidade(item) {
   selecaoAtual = item;
   document.getElementById('resultadosBusca').innerHTML = '';
   document.getElementById('buscaUnidade').value = '';
-  document.getElementById('textoSelecionado').innerHTML = `<strong>Apto ${esc(item.apto)}</strong><br/>${esc(item.nome)}`;
+  document.getElementById('textoSelecionado').innerHTML = `<strong>Apto ${esc(item.apto)}</strong><br/>${esc(item.nome)}${item.obs ? `<br/><span style="color:#856404;font-weight:bold;">⚠️ Obs: ${esc(item.obs)}</span>` : ''}`;
   document.getElementById('boxSelecionado').style.display = 'flex';
   atualizarEstadoPendente();
 }
@@ -158,13 +158,14 @@ const csvOriginal = exportarCSV;
 exportarCSV = () => {
   const real = entregas;
   entregas = real.map(e => Object.fromEntries(Object.entries(e).map(([k, v]) =>
-    [k, typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v])));
+    [k, typeof v === 'string' && /^\s*[=+\-@\t\r]/.test(v) ? "'" + v : v])));
   try { csvOriginal(); } finally { entregas = real; }
 };
 
 // Usabilidade: zoom liberado, Enter no login, sincronização entre aparelhos
 document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=1';
 document.getElementById('loginSenha').addEventListener('keydown', e => { if (e.key === 'Enter') fazerLogin(); });
-setInterval(() => { if (!document.hidden) carregarEntregas(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) carregarEntregas(); });
-carregarEntregas();
+// So sincroniza com sessao ativa: nada e carregado antes do login.
+const sincronizarSeLogado = () => { if (!document.hidden && obterSessao()) carregarEntregas(); };
+setInterval(sincronizarSeLogado, 60000);
+document.addEventListener('visibilitychange', sincronizarSeLogado);
