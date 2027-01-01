@@ -38,7 +38,7 @@ async function fazerLogin() {
   const erro = document.getElementById('erroLogin');
   const { data, error } = await db.auth.signInWithPassword({ email: usuario + DOMINIO, password: senha.value });
   if (error) return erro.textContent = 'Usuário ou senha incorretos.';
-  const { data: p } = await db.from('porteiros').select('*').eq('user_id', data.user.id).maybeSingle();
+  const { data: p } = await db.from('porteiros').select('id, usuario, nome, turno, ativo, admin, user_id').eq('user_id', data.user.id).maybeSingle();
   if (!p || !p.ativo) {
     await db.auth.signOut();
     return erro.textContent = 'Usuário inativo. Fale com o administrador.';
@@ -66,18 +66,31 @@ async function conferirAcesso() {
   if (!meuId) localStorage.removeItem('portaria_sessao');
   verificarTurnoESessao();
   if (meuId && !obterSessao()) fazerLogout();
-  else renderizarPorteiros();
+  else {
+    renderizarPorteiros();
+    // Recarregou a pagina ja logado: busca os dados uma unica vez.
+    if (meuId && obterSessao() && !window.__dadosCarregados) {
+      window.__dadosCarregados = true;
+      inicializarTudo();
+    }
+  }
 }
 conferirAcesso();
 setInterval(conferirAcesso, 10000);
 
 // Fotos em bucket privado: links temporários
-const links = new Map();
+const links = new Map(); // caminho -> { url, expiraEm }
 const caminho = url => decodeURIComponent(url.split(`/${BUCKET_FOTOS}/`)[1] || '');
+const linkValido = c => {
+  const l = links.get(c);
+  return l && l.expiraEm - Date.now() > 3600 * 1000 ? l.url : null; // renova faltando <1h
+};
 async function assinar(caminhos) {
-  const { data } = await db.storage.from(BUCKET_FOTOS).createSignedUrls(caminhos, 12 * 3600);
+  const unicos = [...new Set(caminhos)].filter(c => c && !linkValido(c));
+  if (!unicos.length) return;
+  const { data } = await db.storage.from(BUCKET_FOTOS).createSignedUrls(unicos, 12 * 3600);
   if (!data) return;
-  data.forEach((d, i) => links.set(caminhos[i], d.signedUrl || ''));
+  data.forEach((d, i) => links.set(unicos[i], { url: d.signedUrl || '', expiraEm: Date.now() + 12 * 3600 * 1000 }));
   renderizarEntregas();
 }
 const renderComFotos = renderizarEntregas;
@@ -85,8 +98,9 @@ renderizarEntregas = () => {
   const real = entregas, faltam = [];
   entregas = real.map(e => ({ ...e, fotos: e.fotos.map(u => {
     const c = caminho(u);
-    if (!links.has(c)) faltam.push(c);
-    return links.get(c);
+    const url = linkValido(c);
+    if (!url) faltam.push(c);
+    return url;
   }).filter(Boolean) }));
   try { renderComFotos(); } finally { entregas = real; }
   if (faltam.length) assinar(faltam);
@@ -102,16 +116,15 @@ renderizarRelatorio = () => {
     celula.textContent = '';
     e.fotos.forEach(url => {
       const c = caminho(url);
-      if (!links.has(c)) return faltam.push(c);
-      if (!links.get(c)) return;
+      if (!linkValido(c)) return faltam.push(c);
       const img = document.createElement('img');
-      img.src = links.get(c);
+      img.src = linkValido(c);
       img.style.cssText = 'width:48px;height:48px;object-fit:cover;border-radius:6px;margin:2px;cursor:pointer';
       img.onclick = () => abrirModalFoto(img.src);
       celula.appendChild(img);
     });
   });
   if (faltam.length) assinar(faltam).then(() => {
-    if (faltam.every(c => links.has(c))) renderizarRelatorio();
+    if (faltam.every(c => linkValido(c))) renderizarRelatorio();
   });
 };

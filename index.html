@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Portaria - Controle de Encomendas</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { margin: 0; background: #f2f4f7; color: #1a1a1a; }
@@ -329,6 +329,7 @@
       <div class="stat-box"><strong id="relEntregues">0</strong>Entregues</div>
     </div>
 
+    <p style="font-size:13px;color:#666;margin:0 0 10px;">⚠️ O relatório e o CSV mostram as pendentes e as <strong>500 entregas mais recentes</strong>. Períodos antigos podem estar incompletos.</p>
     <button type="button" class="btn-pequeno-verde" onclick="exportarCSV()">📥 Exportar CSV (Planilha)</button>
   </div>
 
@@ -423,7 +424,7 @@
 
   // ===== CARREGAMENTO DO SUPABASE =====
   async function carregarPorteiros() {
-    const { data, error } = await db.from('porteiros').select('*').order('nome');
+    const { data, error } = await db.from('porteiros').select('id, usuario, nome, turno, ativo, admin, user_id').order('nome');
     if (error) {
       mostrarAviso('Erro ao carregar porteiros: ' + error.message);
       return;
@@ -641,7 +642,7 @@
     document.getElementById('portUsuario').value = p.usuario;
     document.getElementById('portUsuario').disabled = true;
     document.getElementById('portTurno').value = p.turno || 'Qualquer';
-    document.getElementById('portSenha').value = p.senha;
+    document.getElementById('portSenha').value = ''; // senha antiga nao e mais carregada nem exibida
   }
 
   function limparFormPorteiro() {
@@ -730,7 +731,7 @@
         const nomeNorm = normalizarTexto(m.nome);
         const bateNome = palavras.length > 0 && (palavras.every(p => nomeNorm.includes(p)) || nomeNorm.includes(palavras.join(' ')));
         if ((bateNumero && (palavras.length === 0 || bateNome)) || (!numeros && bateNome) || aptoNorm.includes(termo) || nomeNorm.includes(termo)) {
-          encontrados.push({ aptoId: ap.id, apto: ap.apto, moradorId: m.id, nome: m.nome, zap: m.zap });
+          encontrados.push({ aptoId: ap.id, apto: ap.apto, moradorId: m.id, nome: m.nome, zap: m.zap, obs: ap.obs || '' });
         }
       });
     });
@@ -1070,13 +1071,20 @@
     await carregarEntregas();
   }
 
+  function obsDoApto(e) {
+    const ap = apartamentos.find(a => String(a.id) === String(e.aptoId));
+    const obs = ap && ap.obs ? String(ap.obs).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') : '';
+    return obs ? `<div style="font-size:14px;color:#856404;background:#fff3cd;border-radius:6px;padding:6px 8px;margin:6px 0;">⚠️ Obs: ${obs}</div>` : '';
+  }
+
   function renderizarEntregas() {
     const lista = document.getElementById('listaEntregas');
     const filtro = normalizarTexto(document.getElementById('filtroEntrega').value);
     lista.innerHTML = '';
 
     const filtradas = entregas.filter(e =>
-      normalizarTexto(e.apto).includes(filtro) || normalizarTexto(e.nome).includes(filtro)
+      e.status === 'pendente' &&
+      (normalizarTexto(e.apto).includes(filtro) || normalizarTexto(e.nome).includes(filtro))
     );
     if (filtradas.length === 0) { lista.innerHTML = '<p>Nenhuma encomenda encontrada.</p>'; return; }
 
@@ -1086,7 +1094,7 @@
       div.className = 'item-entrega';
       div.innerHTML = `
         <strong>Apto ${e.apto} — ${e.nome}</strong><br/>
-        <small>Chegou: ${e.dataHora} | Recebido por: ${e.recebidoPor || '-'}${e.turnoRecebimento ? ` (${e.turnoRecebimento})` : ''}</small>
+        ${obsDoApto(e)}<small>Chegou: ${e.dataHora} | Recebido por: ${e.recebidoPor || '-'}${e.turnoRecebimento ? ` (${e.turnoRecebimento})` : ''}</small>
         <div class="item-fotos-mini">${fotosHtml || '<small style="color:#777;">Sem foto</small>'}</div>
         ${e.status === 'pendente'
           ? `<span class="badge">Aguardando retirada</span>
@@ -1233,7 +1241,7 @@
     document.getElementById('contPendentes').textContent = entregas.filter(e => e.status === 'pendente').length;
   }
 
-    inicializarTudo();
+    // Dados so sao carregados apos login valido (ver seguranca.js).
 </script>
 <script src="correcoes.js"></script>
 <script src="seguranca.js"></script>
